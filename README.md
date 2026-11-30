@@ -211,15 +211,57 @@ gh secret set ANDROID_KEY_ALIAS --body upload
 gh secret set ANDROID_KEY_PASSWORD
 ```
 
-**Entwickeln am Gerät** (Hot Reload):
+**Android-SDK einrichten** (Windows, ohne Android Studio):
 
-1. [Android Studio](https://developer.android.com/studio) installieren; beim
-   ersten Start Android SDK, Plattform-Tools und ein Emulator-Abbild
-   einrichten lassen.
-2. `flutter doctor --android-licenses` ausführen und die Lizenzen annehmen.
-3. Am Handy Entwickleroptionen und USB-Debugging einschalten, anschließen,
-   dann `flutter run` (oder `flutter run -d <Geräte-ID>`, siehe
-   `flutter devices`).
+```bash
+scoop bucket add java
+scoop install java/temurin21-jdk main/android-clt
+```
+
+Setzt `JAVA_HOME` und `ANDROID_HOME`; danach ein neues Terminal öffnen.
+
+```bash
+flutter doctor --android-licenses
+sdkmanager "platform-tools" "emulator" "platforms;android-37.0" "build-tools;37.0.0"
+```
+
+Build-Tools 36, NDK und CMake lädt Gradle beim ersten Build selbst nach.
+Mit [Android Studio](https://developer.android.com/studio) geht es auch:
+beim ersten Start SDK und Plattform-Tools einrichten lassen, dann die
+Lizenzen annehmen.
+
+Zwei Stolpersteine unter Windows:
+
+- **„Failed to find target with hash string 'android-37'“:** Der
+  SDK-Manager legt Plattform 37 als `platforms/android-37.0` ab, das
+  Gradle-Plugin sucht `android-37`. Den Ordner nach `platforms/android-37`
+  kopieren und in der Kopie in `source.properties` und `package.xml` aus
+  `37.0` jeweils `37` machen (auch im Pfad `platforms;android-37`).
+- **„Could not close incremental caches“:** Liegt das Projekt auf einem
+  anderen Laufwerk als der Pub-Cache, in `.gradle/gradle.properties` im
+  Benutzerordner die Zeile `kotlin.incremental=false` eintragen.
+
+**Emulator:**
+
+```bash
+sdkmanager "system-images;android-36;google_apis;x86_64"
+avdmanager create avd -n tikky_pixel -k "system-images;android-36;google_apis;x86_64" -d pixel_9
+emulator -avd tikky_pixel
+```
+
+Braucht das Windows-Feature „Windows-Hypervisor-Plattform“ (Admin-PowerShell:
+`Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All`).
+`emulator -accel-check` zeigt, ob die Beschleunigung nutzbar ist.
+
+**Entwickeln am Gerät oder Emulator** (Hot Reload):
+
+1. Echtes Handy: Entwickleroptionen und USB-Debugging einschalten,
+   anschließen, die Abfrage am Handy bestätigen.
+2. `flutter devices` zeigt die Geräte-ID, dann `flutter run -d <Geräte-ID>`.
+
+Nur das APK: `flutter build apk --debug`, Ergebnis in
+`build/app/outputs/flutter-apk/app-debug.apk`; auf ein angeschlossenes
+Gerät damit per `adb install -r <Datei>`.
 
 ### App-Icon
 
