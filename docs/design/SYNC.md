@@ -163,8 +163,8 @@ Bekannte Grenzen des Speichers:
   `<set>.tikky` (JSON) mit Kopf (Set-id, Geheimnis, Server-Adresse falls
   vorhanden) und allen Sätzen des Sets samt Löschmarken und gibt sie an das
   System (AirDrop, Quick Share, Messenger). `share_plus` ist schon da.
-- Empfangen: „Importieren“ in den Set-Optionen oder unter Daten
-  (`file_picker`). Kennt die App das Set noch nicht, ist die Datei zugleich
+- Empfangen: „Datei einlesen“ im Blatt eines geteilten Sets oder
+  „Geteiltes Set einlesen“ unter Einstellungen → Daten (`file_picker`). Kennt die App das Set noch nicht, ist die Datei zugleich
   die Einladung: Set, Szene, Personen, Sachen und Einträge entstehen. Kennt
   sie es, wird zusammengeführt.
 - Beide Richtungen sind nötig, damit beide Geräte gleich stehen: A sendet an
@@ -216,8 +216,37 @@ Plattformen) für HKDF und die Verschlüsselung. `http` für die Aufrufe.
 
 ## 7. Oberfläche
 
-Für nichts davon gibt es einen Entwurf. Vor dem Bauen braucht es Entwürfe in
-`docs/design/entwuerfe/` (Regel 3 in `CLAUDE.md`):
+Gezeichnet sind drei Blätter in `docs/design/entwuerfe/` (abgenommen
+03.12.2026):
+
+| Entwurf | Zeigt |
+|---|---|
+| `6-1-teilen.html` | Blatt „Teilen“ beim ersten Mal: Auswahl aus S2, „Als Datei senden“, „Mit Link einladen“, Hinweis zur unverschlüsselten Datei (S6) |
+| `6-2-geteilt.html` | Blatt für ein geteiltes Set: Zustand, Link, Datei senden, Datei einlesen, „Teilen beenden“ (S7); Zeichen „geteilt“ unter dem Set-Titel |
+| `6-3-beitreten.html` | Beitreten mit der Frage aus S3 je gleichem Namen; „Beitreten“ erst, wenn jede beantwortet ist |
+
+Gebaut ist daraus (S-C), was ohne Server geht: Die Zeile „Mit Link einladen“
+und die Zeile Zustand kommen mit S-E und S-F. Nicht gezeichnet sind
+Server-Adresse und Token in den Einstellungen und die Zeile im Blatt „Ändern“
+(S4).
+
+So ist es gebaut (`lib/features/sharing/`):
+
+- **Wege hinein:** Blatt „Sets“ → „Mehr“ am Set → „Teilen“. Wer noch kein
+  geteiltes Set hat, liest die Datei unter Einstellungen → Daten →
+  „Geteiltes Set einlesen“ ein.
+- **Erstes Teilen:** Das Set gilt erst als geteilt, wenn die Datei übergeben
+  ist. Bricht man das Teilen-Menü ab, bleibt es ungeteilt.
+- **Einlesen:** Ein unbekanntes Set entsteht und wird das aktive; ein
+  bekanntes wird zusammengeführt. Die Frage aus S3 kommt bei beidem, wenn es
+  Treffer gibt, und vor dem Einlesen: „Abbrechen“ nimmt nichts an.
+- **Keine Vorauswahl** bei „Dieselbe / Andere“. Statt der zweigeteilten Pille
+  aus dem Entwurf stehen zwei Chips von 48 nebeneinander.
+- **Teilen beenden** fragt einmal nach (wie „Set löschen“).
+- Eine `.tikky`-Datei im Messenger antippen öffnet die App nicht; dafür
+  bräuchte es je Plattform eine Dateizuordnung.
+
+Die ganze Liste:
 
 | Ort | Neu |
 |---|---|
@@ -249,8 +278,8 @@ Deshalb eigenes Paket nach dem Protokoll.
 | S3 | **Doppelte Personen und Sachen** nach dem Beitreten („Jacke“ lokal und „Jacke“ geteilt). | **entschieden 03.12.2026:** beim Beitreten bei gleichem Namen zuordnen (Abschnitt 2) |
 | S4 | **Wer hat eingetragen?** Die Geräte-id steckt im Satz. Anzeigen? | nur im Blatt „Ändern“, nicht auf dem Brett |
 | S5 | **QR-Code** für die Einladung braucht Kamera-Zugriff und ein weiteres Paket. | erst Link, QR später |
-| S6 | **Datei verschlüsseln?** Sie enthält das Geheimnis und die Einträge im Klartext. | erste Fassung Klartext wie die Sicherung, Hinweis im Blatt |
-| S7 | **Jemanden wieder ausladen** geht nicht, weil alle dasselbe Geheimnis haben. | „Teilen beenden“ löst nur das eigene Gerät; wer angelegt hat, kann die Liste auf dem Server löschen und neu einladen |
+| S6 | **Datei verschlüsseln?** Sie enthält das Geheimnis und die Einträge im Klartext. | **entschieden 03.12.2026:** Klartext wie die Sicherung, Hinweis im Blatt |
+| S7 | **Jemanden wieder ausladen** geht nicht, weil alle dasselbe Geheimnis haben. | **entschieden 03.12.2026:** „Teilen beenden“ löst nur das eigene Gerät; wer angelegt hat, kann die Liste auf dem Server löschen und neu einladen (mit S-E) |
 | S8 | **Hinweis auf Doppelte:** gleiche Person und Sache von zwei Geräten innerhalb einer Minute. | kein Hinweis; wer es sieht, löscht einen |
 
 ## 10. Arbeitspakete
@@ -262,7 +291,7 @@ Server dazukommt.
 |---|---|---|---|
 | S-A | **gebaut.** **Kern:** Satz-Format, Zusammenführen als reine Funktion, Geräte-id | neu `lib/core/sync/sync_record.dart`, `sync_merge.dart`; `test/core/sync/` | Tests zeigen: Reihenfolge egal, mehrfach anwenden egal, Löschen und Rückgängig, Gleichstand |
 | S-B | **gebaut.** **Speicher:** Schema 3, zwei Tabellen, Journal in den Repositories; „heutigen Abend mitgeben“ (S2) und Zuordnen einer lokalen Person oder Sache auf eine geteilte (S3) als Funktionen ohne Oberfläche | `lib/core/db/tables.dart`, `app_database.dart`, `entry_repository.dart`, `people_repository.dart`, `set_repository.dart`, neu `lib/core/repo/sync_journal.dart`, `sync_repository.dart`; Tests `test/core/repo/sync_repository_test.dart`, `test/core/db/migration_test.dart` | ein geteiltes Set liefert seinen ganzen Stand als Sätze und nimmt Sätze an; ungeteilte Sets verhalten sich wie vorher; nach dem Zuordnen zeigt kein Eintrag und keine Szene mehr auf die alte Kennung |
-| S-C | **Datei:** senden, importieren, beitreten per Datei; Blatt „Teilen“ mit der Frage aus S2, Blatt „Ist das dieselbe?“ aus S3 | `export_service*.dart`, neu `lib/features/sharing/`; Entwurf nötig | zwei Geräte stehen nach Hin- und Rücksenden gleich; gelöschte Einträge kommen nicht zurück |
+| S-C | **gebaut.** **Datei:** senden, einlesen, beitreten per Datei; Blatt „Teilen“ mit der Frage aus S2, Blatt „Beitreten“ mit der Frage aus S3 | `lib/core/sync/sync_file.dart`, `export_service*.dart`, `lib/features/sharing/`, `set_switcher.dart`, `settings_screen.dart`; Tests `test/core/sync/sync_file_test.dart`, `test/features/sharing/` | zwei Geräte stehen nach Hin- und Rücksenden gleich; gelöschte Einträge kommen nicht zurück |
 | S-D | **Server:** Modul im Backend | siehe `TIKKY_SYNC_PLAN.md` in `new-helper` | dort beschrieben |
 | S-E | **Netz:** Verschlüsselung, Abgleich-Dienst, Auslöser, Zustand | neu `lib/core/sync/sync_crypto.dart`, `sync_client.dart`, `sync_service.dart`; `pubspec.yaml` | zwei Geräte sehen Einträge des anderen innerhalb von rund zehn Sekunden; Flugmodus ein und aus verliert nichts |
 | S-F | **Einladung:** Link erzeugen, im Web öffnen, in der App einfügen; Server und Token in den Einstellungen | `lib/app.dart`, `lib/features/settings/`, `lib/features/sharing/` | Beitreten ohne Konto mit einem Link |

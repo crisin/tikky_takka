@@ -35,6 +35,9 @@ class _RecordingDelivery implements ExportDelivery {
 
   @override
   Future<String?> pickJsonFile() async => null;
+
+  @override
+  Future<String?> pickSetFile() async => null;
 }
 
 /// The complete app as production wires it (`featureWiringOverrides`:

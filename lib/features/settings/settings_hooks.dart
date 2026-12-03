@@ -38,6 +38,7 @@ final class SettingsHooks {
   const SettingsHooks({
     this.openExport,
     this.openImport,
+    this.openSetImport,
     this.privacyTiles,
     this.notificationTiles,
     this.extraSections,
@@ -56,6 +57,9 @@ final class SettingsHooks {
 
   /// Starts the JSON backup import.
   final SettingsNavigation? openImport;
+
+  /// Reads the file of a shared set (join or merge). `null`: no row.
+  final SettingsNavigation? openSetImport;
 
   /// Rows of the "Privatsphäre" section (the app lock tile).
   final List<Widget> Function(BuildContext context)? privacyTiles;

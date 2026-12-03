@@ -8,6 +8,9 @@ import '../../core/services/haptics.dart';
 import '../../l10n/strings.dart';
 import '../../theme/theme.dart';
 import '../protocol/protocol_scene_sheet.dart';
+import '../sharing/set_exchange.dart';
+import '../sharing/share_sheet.dart';
+import '../sharing/sharing_strings.dart';
 import 'track_lane.dart';
 import 'track_undo.dart';
 import 'tracks_strings.dart';
@@ -41,6 +44,9 @@ class SetSwitcherButton extends ConsumerWidget {
         : ref.watch(tracksInSetProvider(set.id)).value;
     final sessions = ref.watch(openSessionsProvider).value;
     final compact = MediaQuery.sizeOf(context).height < t.sizes.compactHeight;
+    final shared =
+        set != null &&
+        (ref.watch(sharedSetsProvider).value?.containsKey(set.id) ?? false);
     final summary = tracks == null || compact
         ? null
         : TracksStrings.setSummary(
@@ -53,7 +59,7 @@ class SetSwitcherButton extends ConsumerWidget {
     return Semantics(
       button: true,
       label: Strings.switchSet,
-      value: summary == null ? name : '$name, $summary',
+      value: [name, if (shared) SharingStrings.shared, ?summary].join(', '),
       excludeSemantics: true,
       child: Tooltip(
         message: Strings.switchSet,
@@ -93,11 +99,29 @@ class SetSwitcherButton extends ConsumerWidget {
                     ],
                   ),
                   if (summary != null)
-                    Text(
-                      summary,
-                      style: t.text.caption,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // A sign and the word: never the sign alone.
+                        if (shared) ...[
+                          Icon(
+                            AdaptiveIcons.share(context),
+                            size: t.text.caption.fontSize,
+                            color: t.text.caption.color,
+                          ),
+                          SizedBox(width: t.space.xs),
+                        ],
+                        Flexible(
+                          child: Text(
+                            shared
+                                ? '${SharingStrings.shared} · $summary'
+                                : summary,
+                            style: t.text.caption,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                 ],
               ),
@@ -154,7 +178,7 @@ class _SetSheetOutcome {
   final Future<void> Function() undo;
 }
 
-enum _SetAction { rename, delete }
+enum _SetAction { rename, share, delete }
 
 class _SetSheet extends ConsumerStatefulWidget {
   const _SetSheet();
@@ -210,6 +234,11 @@ class _SetSheetState extends ConsumerState<_SetSheet> {
           icon: AdaptiveIcons.edit(context),
         ),
         AdaptiveSheetAction(
+          value: _SetAction.share,
+          label: SharingStrings.share,
+          icon: AdaptiveIcons.share(context),
+        ),
+        AdaptiveSheetAction(
           value: _SetAction.delete,
           label: Strings.deleteSet,
           icon: AdaptiveIcons.delete(context),
@@ -221,6 +250,8 @@ class _SetSheetState extends ConsumerState<_SetSheet> {
     switch (action) {
       case _SetAction.rename:
         await _rename(set);
+      case _SetAction.share:
+        await showShareSheet(context, set);
       case _SetAction.delete:
         await _delete(set);
     }

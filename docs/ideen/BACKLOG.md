@@ -31,8 +31,8 @@ Alle Punkte betreffen den Protokoll-Modus ("Baller-Modus").
   lokal". Ohne Abgleich geht: ein Handy erfasst für alle. So ist es jetzt
   gebaut (Nr. 1–4). Für mehrere Geräte gibt es seit 03.12.2026 ein Konzept:
   `docs/design/SYNC.md` (geteiltes Set, Abgleich per Datei und über einen
-  eigenen Server, Inhalte verschlüsselt). Gebaut ist der Speicher
-  (S-A, S-B), noch ohne Oberfläche.
+  eigenen Server, Inhalte verschlüsselt). Gebaut sind der Speicher
+  und der Abgleich per Datei (S-A bis S-C); der Server-Weg fehlt noch.
 - **Ampel-Regeln (Nr. 5):** Die Farben können nur aus selbst eingestellten
   Werten kommen (Sperrzeiten, eigene Schwellen). Die App bringt keine
   Dosierungs-, Abstands- oder Kombinationsregeln mit und bewertet keine

@@ -169,6 +169,9 @@ class FakeExportService implements ExportService {
   Future<String?> pickJsonFile() async => pickedFile;
 
   @override
+  Future<String?> pickSetFile() async => null;
+
+  @override
   Future<ImportReport> importJsonBackup(String json) async {
     final error = importError;
     if (error != null) throw error;

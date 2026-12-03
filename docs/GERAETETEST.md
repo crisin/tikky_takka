@@ -58,6 +58,15 @@ Je Fall: Timer starten, dann wie angegeben verlassen.
       über die Dateien-App: alles wieder da.
 - [ ] Daten überleben ein Update über TestFlight (neuen Build
       installieren).
+- [ ] Set teilen → „Als Datei senden“: Teilen-Menü erscheint, die Datei
+      heißt `<Set>.tikky` und kommt per AirDrop / Quick Share / Messenger an.
+      Abbrechen im Teilen-Menü: Das Set bleibt ungeteilt.
+- [ ] Zweites Gerät: Einstellungen → Daten → „Geteiltes Set einlesen“. Die
+      Dateiauswahl lässt die `.tikky`-Datei wählen (Android: nicht
+      ausgegraut; iOS: aus „Dateien“). Das Set erscheint und ist aktiv.
+- [ ] Auf beiden Geräten eintragen, Datei hin und zurück senden: Beide
+      zeigen dieselben Einträge. Einen Eintrag löschen, wieder senden: Er
+      kommt nicht zurück.
 
 ## 5. iOS-Eigenheiten
 

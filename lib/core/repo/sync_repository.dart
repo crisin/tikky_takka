@@ -188,24 +188,37 @@ class SyncRepository {
       await _journal.put(setId, SyncKind.set, setId);
       await _journal.writeScene(set);
       if (includeEntriesFromMs != null) {
-        final persons = set.scenePersonIds;
-        final things = set.sceneSubstanceIds;
-        if (persons.isNotEmpty && things.isNotEmpty) {
-          final rows =
-              await (_db.select(_db.entries)..where(
-                    (e) =>
-                        e.at.isBiggerOrEqualValue(includeEntriesFromMs) &
-                        e.personId.isIn(persons) &
-                        e.substanceId.isIn(things),
-                  ))
-                  .get();
-          for (final r in rows) {
-            await _journal.ensure(setId, SyncKind.entry, r.id);
-          }
+        for (final id in await _boardEntriesFrom(set, includeEntriesFromMs)) {
+          await _journal.ensure(setId, SyncKind.entry, id);
         }
       }
       return _toShared(row);
     });
+  }
+
+  /// How many entries [share] would take along with
+  /// `includeEntriesFromMs: fromMs`.
+  Future<int> countBoardEntriesFrom(String setId, int fromMs) async {
+    final set = await _set(setId);
+    if (set == null) return 0;
+    return (await _boardEntriesFrom(set, fromMs)).length;
+  }
+
+  /// Ids of the entries from [fromMs] on whose person and thing are both
+  /// on the board of [set].
+  Future<List<String>> _boardEntriesFrom(TrackSet set, int fromMs) async {
+    final persons = set.scenePersonIds;
+    final things = set.sceneSubstanceIds;
+    if (persons.isEmpty || things.isEmpty) return const [];
+    final rows =
+        await (_db.select(_db.entries)..where(
+              (e) =>
+                  e.at.isBiggerOrEqualValue(fromMs) &
+                  e.personId.isIn(persons) &
+                  e.substanceId.isIn(things),
+            ))
+            .get();
+    return [for (final r in rows) r.id];
   }
 
   /// Stops sharing [setId] from this device. Everything stays here; other
@@ -717,32 +730,63 @@ class SyncRepository {
                   i.kind.isIn(const [SyncKind.person, SyncKind.thing]),
             ))
             .get();
-    final sharedPersons = {
+    final personIds = {
       for (final i in items)
         if (i.kind == SyncKind.person) i.id,
     };
-    final sharedThings = {
+    final thingIds = {
       for (final i in items)
         if (i.kind == SyncKind.thing) i.id,
     };
+    return _sameNamed(
+      persons: {
+        for (final p in await _db.select(_db.persons).get())
+          if (personIds.contains(p.id)) p.id: p.name,
+      },
+      things: {
+        for (final s in await _db.select(_db.substances).get())
+          if (thingIds.contains(s.id)) s.id: s.name,
+      },
+    );
+  }
+
+  /// The same question before joining: persons and things of this device
+  /// that carry the name of one in [records] (a file, an invitation) and
+  /// are not that one. Nothing is written.
+  Future<List<SameNamed>> sameNamedIn(Iterable<SyncRecord> records) {
+    final persons = <String, String>{};
+    final things = <String, String>{};
+    for (final r in records) {
+      if (r.deleted) continue;
+      final name = jsonString(r.data['name'], '');
+      if (name.trim().isEmpty) continue;
+      if (r.kind == SyncKind.person) persons[r.id] = name;
+      if (r.kind == SyncKind.thing) things[r.id] = name;
+    }
+    return _sameNamed(persons: persons, things: things);
+  }
+
+  /// [persons] and [things]: id -> name of the shared ones.
+  Future<List<SameNamed>> _sameNamed({
+    required Map<String, String> persons,
+    required Map<String, String> things,
+  }) async {
     final result = <SameNamed>[];
 
     Future<void> match({
       required bool person,
-      required Set<String> shared,
-      required List<({String id, String name, bool archived})> all,
+      required Map<String, String> shared,
+      required List<({String id, String name, bool archived})> local,
     }) async {
       final sharedByName = <String, ({String id, String name})>{};
-      for (final r in all) {
-        if (shared.contains(r.id)) {
-          sharedByName.putIfAbsent(
-            _normal(r.name),
-            () => (id: r.id, name: r.name),
-          );
-        }
+      for (final id in shared.keys.toList()..sort()) {
+        sharedByName.putIfAbsent(
+          _normal(shared[id]!),
+          () => (id: id, name: shared[id]!),
+        );
       }
-      for (final r in all) {
-        if (shared.contains(r.id) || r.archived) continue;
+      for (final r in local) {
+        if (shared.containsKey(r.id) || r.archived) continue;
         final hit = sharedByName[_normal(r.name)];
         if (hit == null) continue;
         final count = _db.entries.id.count();
@@ -768,16 +812,16 @@ class SyncRepository {
 
     await match(
       person: true,
-      shared: sharedPersons,
-      all: [
+      shared: persons,
+      local: [
         for (final p in await _db.select(_db.persons).get())
           (id: p.id, name: p.name, archived: p.archived),
       ],
     );
     await match(
       person: false,
-      shared: sharedThings,
-      all: [
+      shared: things,
+      local: [
         for (final s in await _db.select(_db.substances).get())
           (id: s.id, name: s.name, archived: s.archived),
       ],

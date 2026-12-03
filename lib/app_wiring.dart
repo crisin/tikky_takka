@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import 'adaptive/adaptive.dart';
 import 'core/services/export_service.dart';
 import 'core/services/export_service_impl.dart';
 import 'features/history/export_sheet.dart';
 import 'features/settings/data_actions.dart';
 import 'features/settings/lock_gate.dart';
 import 'features/settings/settings_hooks.dart';
+import 'features/sharing/share_sheet.dart';
 
 /// The settings screen's entry points into the other features: the export
 /// sheet (history), the person / substance lists (protocol) and the app
@@ -17,6 +19,10 @@ import 'features/settings/settings_hooks.dart';
 final appSettingsHooks = SettingsHooks(
   openExport: (context, ref) => showExportSheet(context),
   openImport: runDefaultImport,
+  openSetImport: (context, ref) async {
+    final message = await importSetFile(context, ref);
+    if (message != null && context.mounted) showInfoSnackBar(context, message);
+  },
   privacyTiles: (context) => const [AppLockTile()],
 );
 

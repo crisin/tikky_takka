@@ -290,6 +290,7 @@ lib/
     tracks/         Spuren-Bildschirm, Spur-Editor, Sets, Tastenkürzel
     history/        Verlauf, Filter, Sitzungsdetails, Export-Dialog
     protocol/       Protokoll: Szene, Eintragsblatt „Ändern“, Filter, Editoren
+    sharing/        Set teilen: Datei senden und einlesen, Beitreten
     alarms/         Klingel-Zustand in der App, Berechtigungs-Hinweis
     settings/       Einstellungen, Design-Editor, Sperrbildschirm
   theme/            Design-Tokens, Vorlagen, Anzeige-Einstellungen

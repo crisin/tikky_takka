@@ -32,6 +32,9 @@ class FakeDelivery implements ExportDelivery {
 
   @override
   Future<String?> pickJsonFile() async => fileToPick;
+
+  @override
+  Future<String?> pickSetFile() async => null;
 }
 
 /// A test environment plus the export service on top of it.

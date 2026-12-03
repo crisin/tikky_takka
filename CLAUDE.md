@@ -17,7 +17,7 @@ Android, Web und Windows. Alles bleibt lokal auf dem Gerät.
    Design-Modell, Tokens. Fürs Protokoll gilt `docs/design/PROTOKOLL.md`; es
    ersetzt dort die Abschnitte 1.2 (Protokoll), 2.1–2.7 und die Karten in 3.1.
    Für den Abgleich zwischen Geräten gilt `docs/design/SYNC.md` mit den
-   offenen Punkten S1–S8; gebaut ist davon nur der Speicher (S-A, S-B).
+   offenen Punkten S1–S8; gebaut sind der Speicher und der Abgleich per Datei (S-A bis S-C).
 5. `docs/ideen/BACKLOG.md` – alle Ideen mit Status.
 6. `docs/GERAETETEST.md` – was nur auf einem echten Gerät prüfbar ist.
 

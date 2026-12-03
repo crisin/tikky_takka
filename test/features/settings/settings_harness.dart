@@ -236,4 +236,7 @@ class FakeExportService implements ExportService {
 
   @override
   Future<String?> pickJsonFile() async => pickResult;
+
+  @override
+  Future<String?> pickSetFile() async => null;
 }
