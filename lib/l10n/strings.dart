@@ -444,7 +444,8 @@ abstract final class Strings {
 
   // about
   static const aboutLocalOnly =
-      'Alle Daten bleiben auf diesem Gerät. Keine Konten, keine Cloud.';
+      'Alle Daten bleiben auf diesem Gerät. Nur ein Set, das du teilst, '
+      'geht verschlüsselt an den Server aus der Einladung.';
   static const version = 'Version';
 
   // ---------------------------------------------------- adaptive / pickers

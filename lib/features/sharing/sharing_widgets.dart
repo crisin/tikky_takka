@@ -193,6 +193,47 @@ class SharingRow extends StatelessWidget {
   }
 }
 
+/// A row of [SharingRows] that only tells: where the exchange with the
+/// server stands. Read out again when it changes.
+class SharingStateRow extends StatelessWidget {
+  const SharingStateRow({
+    required this.title,
+    required this.subtitle,
+    super.key,
+  });
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tikky;
+    return Semantics(
+      liveRegion: true,
+      label: '$title, $subtitle',
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: t.sizes.sheetRow),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: t.space.md,
+            vertical: t.space.sm,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: t.text.rowValue),
+              Text(subtitle, style: t.text.caption),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A word in the danger colour as a button ("Teilen beenden").
 class SharingDangerButton extends StatelessWidget {
   const SharingDangerButton({

@@ -8,6 +8,7 @@ import 'features/settings/data_actions.dart';
 import 'features/settings/lock_gate.dart';
 import 'features/settings/settings_hooks.dart';
 import 'features/sharing/share_sheet.dart';
+import 'features/sharing/sync_settings.dart';
 
 /// The settings screen's entry points into the other features: the export
 /// sheet (history), the person / substance lists (protocol) and the app
@@ -23,6 +24,7 @@ final appSettingsHooks = SettingsHooks(
     final message = await importSetFile(context, ref);
     if (message != null && context.mounted) showInfoSnackBar(context, message);
   },
+  dataTiles: syncSettingsTiles,
   privacyTiles: (context) => const [AppLockTile()],
 );
 

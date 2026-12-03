@@ -39,6 +39,7 @@ final class SettingsHooks {
     this.openExport,
     this.openImport,
     this.openSetImport,
+    this.dataTiles,
     this.privacyTiles,
     this.notificationTiles,
     this.extraSections,
@@ -60,6 +61,10 @@ final class SettingsHooks {
 
   /// Reads the file of a shared set (join or merge). `null`: no row.
   final SettingsNavigation? openSetImport;
+
+  /// More rows of the "Daten" section, below the imports (sharing: the
+  /// server and joining by link).
+  final List<Widget> Function(BuildContext context)? dataTiles;
 
   /// Rows of the "Privatsphäre" section (the app lock tile).
   final List<Widget> Function(BuildContext context)? privacyTiles;

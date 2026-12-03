@@ -94,7 +94,9 @@ class _JoinSheetState extends ConsumerState<_JoinSheet> {
                 title: read.known
                     ? SharingStrings.mergeTitle(read.name)
                     : SharingStrings.joinTitle(read.name),
-                subtitle: SharingStrings.fromFile(read.file.entryCount),
+                subtitle: read.fromLink
+                    ? SharingStrings.fromLink(read.file.entryCount)
+                    : SharingStrings.fromFile(read.file.entryCount),
                 closeLabel: Strings.cancel,
                 closeKey: JoinSheetKeys.cancel,
                 onClose: () => Navigator.of(context).pop(),

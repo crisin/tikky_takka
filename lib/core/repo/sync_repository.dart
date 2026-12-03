@@ -231,6 +231,24 @@ class SyncRepository {
         .write(SharedSetsCompanion(serverUrl: Value(serverUrl)));
   }
 
+  /// Connects the shared set [setId] to the list on [serverUrl], which
+  /// knows nothing of this device yet: everything waits to be sent and
+  /// everything is fetched again.
+  Future<void> attachServer(String setId, String serverUrl) {
+    return _db.transaction(() async {
+      await (_db.update(
+        _db.sharedSets,
+      )..where((s) => s.setId.equals(setId))).write(
+        SharedSetsCompanion(
+          serverUrl: Value(serverUrl),
+          pulledSeq: const Value(0),
+        ),
+      );
+      await (_db.update(_db.syncItems)..where((i) => i.setId.equals(setId)))
+          .write(const SyncItemsCompanion(dirty: Value(true)));
+    });
+  }
+
   Future<void> setPulledSeq(String setId, int seq) async {
     await (_db.update(_db.sharedSets)..where((s) => s.setId.equals(setId)))
         .write(SharedSetsCompanion(pulledSeq: Value(seq)));
@@ -278,6 +296,23 @@ class SyncRepository {
 
   Stream<int> watchPendingCount(String setId) =>
       watchTables(_db, [_db.syncItems], () => pendingCount(setId));
+
+  /// How many records wait to be sent, per shared set; sets with none are
+  /// left out.
+  Future<Map<String, int>> pendingCounts() async {
+    final count = _db.syncItems.id.count();
+    final query = _db.selectOnly(_db.syncItems)
+      ..addColumns([_db.syncItems.setId, count])
+      ..where(_db.syncItems.dirty.equals(true))
+      ..groupBy([_db.syncItems.setId]);
+    return {
+      for (final row in await query.get())
+        row.read(_db.syncItems.setId)!: row.read(count) ?? 0,
+    };
+  }
+
+  Stream<Map<String, int>> watchPendingCounts() =>
+      watchTables(_db, [_db.syncItems], pendingCounts);
 
   /// Marks [sent] as delivered. A record that changed again since it was
   /// read stays waiting.
@@ -408,7 +443,8 @@ class SyncRepository {
               ).toRow(),
             );
       }
-      if (await getShared(setId) == null) {
+      final shared = await getShared(setId);
+      if (shared == null) {
         await _db
             .into(_db.sharedSets)
             .insert(
@@ -421,6 +457,11 @@ class SyncRepository {
                 createdAt: now,
               ),
             );
+      } else if (shared.serverUrl == null &&
+          serverUrl != null &&
+          shared.secret == secret) {
+        // Shared by file so far, and the invitation names a server.
+        await attachServer(setId, serverUrl);
       }
       return apply(setId, records);
     });

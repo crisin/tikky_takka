@@ -26,6 +26,7 @@ final class ReadSetFile {
     required this.name,
     required this.known,
     required this.sameNamed,
+    this.fromLink = false,
   });
 
   final SyncFile file;
@@ -38,6 +39,9 @@ final class ReadSetFile {
 
   /// Persons and things here that carry a name from the file.
   final List<SameNamed> sameNamed;
+
+  /// Fetched from the server with an invitation link, not read from a file.
+  final bool fromLink;
 }
 
 /// Sharing a set by file: writes the file, reads one, takes it in. No
@@ -70,13 +74,17 @@ class SetExchange {
 
   /// Reads [source] and looks at what taking it in would meet here.
   /// Writes nothing. Throws [FormatException] for anything but a set file.
-  Future<ReadSetFile> read(String source) async {
-    final file = SyncFile.decode(source);
+  Future<ReadSetFile> read(String source) async =>
+      inspect(SyncFile.decode(source));
+
+  /// Looks at what taking [file] in would meet here. Writes nothing.
+  Future<ReadSetFile> inspect(SyncFile file, {bool fromLink = false}) async {
     return ReadSetFile(
       file: file,
       name: file.setName ?? Strings.sharedSetFallbackName,
       known: await _sync.getShared(file.setId) != null,
       sameNamed: await _sync.sameNamedIn(file.records),
+      fromLink: fromLink,
     );
   }
 

@@ -13,3 +13,6 @@ export 'services/export_service.dart';
 export 'services/haptics.dart';
 export 'services/keep_awake.dart';
 export 'services/lock_service.dart';
+export 'sync/sync_invite.dart';
+export 'sync/sync_providers.dart';
+export 'sync/sync_service.dart';

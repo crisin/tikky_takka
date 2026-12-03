@@ -6,7 +6,8 @@
 Mehrere Timer gleichzeitig als konfigurierbare Spuren: Stoppuhr, Timer,
 Intervall, Zähler, Erinnerung. Dazu das Protokoll (wer hatte wann was): keine
 Spur, sondern Einträge je Person und Sache. Flutter, ein Code für iOS,
-Android, Web und Windows. Alles bleibt lokal auf dem Gerät.
+Android, Web und Windows. Alles bleibt lokal auf dem Gerät, solange man
+nichts teilt; ein geteiltes Set geht verschlüsselt an den eigenen Server.
 
 ## Vor größerer Arbeit lesen
 
@@ -17,7 +18,8 @@ Android, Web und Windows. Alles bleibt lokal auf dem Gerät.
    Design-Modell, Tokens. Fürs Protokoll gilt `docs/design/PROTOKOLL.md`; es
    ersetzt dort die Abschnitte 1.2 (Protokoll), 2.1–2.7 und die Karten in 3.1.
    Für den Abgleich zwischen Geräten gilt `docs/design/SYNC.md` mit den
-   offenen Punkten S1–S8; gebaut sind der Speicher und der Abgleich per Datei (S-A bis S-C).
+   offenen Punkten S1–S8; gebaut sind der Abgleich per Datei und über den
+   Server mit Einladung per Link (S-A bis S-G).
 5. `docs/ideen/BACKLOG.md` – alle Ideen mit Status.
 6. `docs/GERAETETEST.md` – was nur auf einem echten Gerät prüfbar ist.
 

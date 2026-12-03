@@ -11,7 +11,12 @@ import 'core/now_ticker.dart';
 import 'core/repo/providers.dart';
 import 'core/services/alarms/alarm_service.dart';
 import 'core/services/keep_awake.dart';
+import 'core/sync/sync_invite.dart';
+import 'core/sync/sync_providers.dart';
 import 'features/settings/lock_gate.dart';
+import 'features/sharing/invite_url.dart';
+import 'features/sharing/share_sheet.dart';
+import 'features/sharing/sync_settings.dart';
 import 'features/tracks/tracks_screen.dart';
 import 'l10n/strings.dart';
 import 'theme/theme.dart';
@@ -71,6 +76,25 @@ class _TikkyAppState extends ConsumerState<TikkyApp>
     super.dispose();
   }
 
+  /// An invitation link opened in the running web app arrives as a route.
+  /// It is none: join instead, and keep the secret out of the address.
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) {
+    final route = '${routeInformation.uri}';
+    if (SyncInvite.parse(route) == null) return Future.value(false);
+    takeInviteFromUrl();
+    final navigator = appNavigatorKey.currentContext;
+    if (navigator != null) {
+      unawaited(() async {
+        final message = await joinWithLink(navigator, ref, route);
+        if (message != null && navigator.mounted) {
+          showInfoSnackBar(navigator, message);
+        }
+      }());
+    }
+    return Future.value(true);
+  }
+
   @override
   void didChangePlatformBrightness() {
     ref
@@ -83,14 +107,18 @@ class _TikkyAppState extends ConsumerState<TikkyApp>
     // Nothing counts in the background: time is derived from the log, so
     // the ticker can simply stop and catch up on resume.
     final ticker = ref.read(nowTickerProvider);
+    // Shared sets are only exchanged while the app is in front.
+    final sync = ref.read(syncRunnerProvider);
     switch (state) {
       case AppLifecycleState.resumed:
         _plannedForBackground = false;
         ticker.suspended = false;
+        sync.foreground = true;
         // Alarms may have fired (or been cleared by the OS) meanwhile.
         unawaited(ref.read(trackCommandsProvider).rescheduleAllAlarms());
       case AppLifecycleState.paused || AppLifecycleState.hidden:
         ticker.suspended = true;
+        sync.foreground = false;
         // Every track only has a limited number of OS notification slots.
         // Rebuild the plans now, so the slots cover the time from the
         // moment the app leaves the screen (once per trip: Android reports
@@ -101,6 +129,7 @@ class _TikkyAppState extends ConsumerState<TikkyApp>
         }
       case AppLifecycleState.detached:
         ticker.suspended = true;
+        sync.foreground = false;
       case AppLifecycleState.inactive:
         break;
     }
@@ -164,6 +193,23 @@ class _AppShellState extends ConsumerState<AppShell> {
   StreamSubscription<int>? _clockJumps;
   int? _lastClockNoticeAt;
 
+  /// The invitation the app was opened with has been dealt with.
+  bool _inviteTaken = false;
+
+  /// Opened from an invitation link (the web app): join, once the board
+  /// is there to show what happened.
+  void _takeInvite() {
+    if (_inviteTaken) return;
+    _inviteTaken = true;
+    final invite = ref.read(pendingInviteProvider);
+    if (invite == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final message = await joinWithLink(context, ref, invite);
+      if (message != null && mounted) showInfoSnackBar(context, message);
+    });
+  }
+
   /// The system time jumped while the app was open. Nothing in the log is
   /// rewritten; the OS alarms are rebuilt for the new time and the user is
   /// told once that running timers may be off.
@@ -207,6 +253,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     final bootstrap = ref.watch(appBootstrapProvider);
     ref.watch(alarmActionRouterProvider);
+    ref.watch(syncRunnerProvider);
 
     if (bootstrap.isLoading && !bootstrap.hasValue) {
       return const Scaffold(body: AdaptiveProgress());
@@ -221,6 +268,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       );
     }
 
+    _takeInvite();
     return const TracksScreen();
   }
 }

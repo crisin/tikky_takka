@@ -1,8 +1,9 @@
 # Gemeinsam protokollieren – Abgleich zwischen Geräten
 
-Stand: 03.12.2026. Gebaut sind S-A und S-B (Zusammenführung und Speicher,
-ohne Oberfläche); alles andere ist Konzept. Offene Punkte stehen in
-Abschnitt 9 (S1–S8) und werden vor dem jeweiligen Paket entschieden.
+Stand: 03.12.2026. Gebaut sind S-A bis S-G: Zusammenführung, Speicher,
+Abgleich per Datei, Abgleich über den Server, Einladung per Link. Auf zwei
+echten Geräten gegen den Server geprüft ist es noch nicht
+(`docs/GERAETETEST.md` Abschnitt 4). Offene Punkte stehen in Abschnitt 9.
 
 Beispiel: Ich habe ein Set mit Protokoll, lade Jacke ein, wir tragen beide
 auf dem eigenen Handy in dieselbe Liste ein.
@@ -174,8 +175,12 @@ Bekannte Grenzen des Speichers:
 
 ## 6. Weg übers Netz: Server
 
-Der Server ist ein Modul im Backend von lyrics-helper (NestJS, Postgres).
-Den Arbeitsauftrag dafür führt `TIKKY_SYNC_PLAN.md` im Ordner `new-helper`.
+Der Server ist ein Modul im Backend von lyrics-helper (NestJS, Postgres),
+gebaut nach `TIKKY_SYNC_PLAN.md` im Ordner `new-helper`
+(`backend/src/tikky-sync/`). In der App: `lib/core/sync/sync_crypto.dart`
+(Schlüssel, Verschlüsselung), `sync_client.dart` (die Aufrufe),
+`sync_service.dart` (ein Abgleich; `SyncRunner`: wann), `sync_invite.dart`
+(der Link).
 
 **Was der Server sieht:** je Liste eine Menge von Sätzen mit Schlüssel
 (undurchsichtig), Stand (`rev` = `updatedAt`) und verschlüsseltem Inhalt.
@@ -183,13 +188,33 @@ Namen, Zeiten, Personen und Sachen sieht er nicht. Er sieht, wie viele Sätze
 es gibt und wann sie sich ändern.
 
 **Schlüssel.** Die Einladung trägt ein Geheimnis (32 zufällige Bytes).
-Daraus leitet das Gerät zwei Werte ab (HKDF): den Schlüssel für die
-Verschlüsselung und das Zugangs-Token für die Liste. Der Server kennt nur
-den Hash des Tokens.
+Daraus leitet das Gerät vier Werte ab (HKDF-SHA256, je Set): den Schlüssel
+für die Verschlüsselung, einen für die Namen der Sätze, einen für die
+Nonces und das Zugangs-Token für die Liste. Der Server kennt nur den Hash
+des Tokens.
+
+**Ein Satz auf dem Server.** `key` ist ein HMAC über `kind:id`, der Server
+erfährt also auch die Art nicht. `rev` ist `updatedAt`. `blob` ist der
+ganze Satz (JSON mit sortierten Schlüsseln), verschlüsselt mit
+ChaCha20-Poly1305 und an Set, `key` und `rev` gebunden: Ein Blob unter
+anderem Namen oder mit anderem Stand wird beim Öffnen verworfen. Die Nonce
+folgt aus dem Inhalt, derselbe Stand ergibt deshalb auf jedem Gerät
+denselben Blob.
+
+**Grenze.** Ein Blob darf 8 192 Zeichen haben, das sind rund 6 000 Zeichen
+Inhalt. Ein Satz, der größer ist (eine sehr lange Notiz), wird nicht
+gesendet und bleibt als wartend stehen; die anderen hält er nicht auf. Per
+Datei geht er mit.
 
 **Anlegen.** Eine Liste legt an, wer ein Konto bei lyrics-helper hat, mit
 dem persönlichen API-Token von dort (einmal in Einstellungen → Daten
-eintragen). Wer beitritt, braucht kein Konto, nur die Einladung.
+eintragen, zusammen mit der Adresse des Servers). Wer beitritt, braucht
+kein Konto, nur die Einladung. Adresse und Token bleiben auf dem Gerät; das
+Token steht in keiner Sicherung.
+
+Ein Set, das bisher nur per Datei geteilt war, kommt mit „Mit Link
+einladen“ auf den Server. Wer es schon per Datei hat, tritt mit dem Link
+noch einmal bei; sein Gerät sendet dann alles, was es hat.
 
 **Abgleich.** Ein Aufruf sendet die ungesendeten Sätze aus `sync_items` und holt alles,
 was seit dem letzten Stand dazukam. Ausgelöst wird er
@@ -199,7 +224,12 @@ was seit dem letzten Stand dazukam. Ausgelöst wird er
 - alle zehn Sekunden, solange ein geteiltes Set offen ist.
 
 Schlägt er fehl, bleiben die Sätze als ungesendet stehen und der nächste Versuch wartet
-länger (bis fünf Minuten). Der Erfassungsweg merkt davon nichts.
+länger (10 s, 20 s, 40 s … bis fünf Minuten). Der Erfassungsweg merkt davon
+nichts. Im Hintergrund wird nicht abgeglichen; beim Zurückkommen sofort.
+
+Kennt der Server die Liste nicht mehr (nach einem Jahr ohne Abgleich räumt
+er sie weg), steht das im Blatt des Sets. Wer das Token hat, legt sie mit
+„Mit Link einladen“ wieder an; die Geräte senden dann alles neu.
 
 **Einladung.** Ein Link auf die Web-App, Geheimnis hinter dem `#` (das
 schickt der Browser nicht an den Server):
@@ -208,8 +238,14 @@ schickt der Browser nicht an den Server):
 https://<adresse der web-app>/#join=<set-id>.<geheimnis>.<server>
 ```
 
-Im Web öffnet der Link direkt das Beitreten. In den Apps: „Beitreten“ →
-Link einfügen (siehe S5 für QR-Code).
+`<server>` ist die Adresse des Servers, URL-kodiert. Die Adresse der
+Web-App ist `https://crisin.github.io/tikky_takka/`; im Browser erzeugt,
+nimmt der Link die Adresse, unter der die App gerade läuft.
+
+Im Web öffnet der Link direkt das Beitreten, auch in der schon offenen App;
+danach steht er nicht mehr in der Adresszeile. In den Apps: Einstellungen →
+Daten → „Mit Link beitreten“ → Link einfügen (siehe S5 für QR-Code).
+„Mit Link einladen“ legt den Link in die Zwischenablage.
 
 **Neue Abhängigkeit:** `cryptography` (reines Dart, läuft auf allen vier
 Plattformen) für HKDF und die Verschlüsselung. `http` für die Aufrufe.
@@ -225,10 +261,10 @@ Gezeichnet sind drei Blätter in `docs/design/entwuerfe/` (abgenommen
 | `6-2-geteilt.html` | Blatt für ein geteiltes Set: Zustand, Link, Datei senden, Datei einlesen, „Teilen beenden“ (S7); Zeichen „geteilt“ unter dem Set-Titel |
 | `6-3-beitreten.html` | Beitreten mit der Frage aus S3 je gleichem Namen; „Beitreten“ erst, wenn jede beantwortet ist |
 
-Gebaut ist daraus (S-C), was ohne Server geht: Die Zeile „Mit Link einladen“
-und die Zeile Zustand kommen mit S-E und S-F. Nicht gezeichnet sind
-Server-Adresse und Token in den Einstellungen und die Zeile im Blatt „Ändern“
-(S4).
+Gebaut ist alles daraus. Nicht gezeichnet und deshalb als gewöhnliche
+Zeilen unter Einstellungen → Daten gebaut: „Mit Link beitreten“, „Server
+für geteilte Sets“, „Zugangs-Token“. Nicht gebaut: die Zeile im Blatt
+„Ändern“ (S4).
 
 So ist es gebaut (`lib/features/sharing/`):
 
@@ -243,6 +279,12 @@ So ist es gebaut (`lib/features/sharing/`):
 - **Keine Vorauswahl** bei „Dieselbe / Andere“. Statt der zweigeteilten Pille
   aus dem Entwurf stehen zwei Chips von 48 nebeneinander.
 - **Teilen beenden** fragt einmal nach (wie „Set löschen“).
+- **Zustand:** Die Zeile steht nur bei einem Set mit Server: „Abgeglichen
+  vor 12 s“, „Kein Netz“, „Der Server kennt das Set nicht mehr“, „Die Liste
+  auf dem Server ist voll“ oder „Abgleich fehlgeschlagen“; darunter, wie
+  viele Änderungen warten. Das Blatt zu öffnen gleicht sofort ab.
+- **Mit Link einladen** ohne Server oder Token sagt, wo beides einzutragen
+  ist, und teilt nichts. Schlägt das Anlegen fehl, bleibt das Set ungeteilt.
 - Eine `.tikky`-Datei im Messenger antippen öffnet die App nicht; dafür
   bräuchte es je Plattform eine Dateizuordnung.
 
@@ -273,13 +315,13 @@ Deshalb eigenes Paket nach dem Protokoll.
 
 | Nr. | Frage | Vorschlag |
 |---|---|---|
-| S1 | **„Alles bleibt lokal“** steht in `CLAUDE.md` und `README.md`. Neu: lokal, solange man nichts teilt; ein geteiltes Set geht verschlüsselt an den eigenen Server. | so umformulieren, sobald S-C gebaut ist |
+| S1 | **„Alles bleibt lokal“** steht in `CLAUDE.md` und `README.md`. Neu: lokal, solange man nichts teilt; ein geteiltes Set geht verschlüsselt an den eigenen Server. | **umgesetzt 03.12.2026** in `CLAUDE.md`, `README.md` und im Abschnitt „Über“ der Einstellungen |
 | S2 | **Ältere Einträge mitgeben?** Beim Teilen eines Sets, das schon Einträge hat. | **entschieden 03.12.2026:** beim Teilen fragen – nur ab jetzt oder heutigen Abend mitgeben (Abschnitt 2) |
 | S3 | **Doppelte Personen und Sachen** nach dem Beitreten („Jacke“ lokal und „Jacke“ geteilt). | **entschieden 03.12.2026:** beim Beitreten bei gleichem Namen zuordnen (Abschnitt 2) |
 | S4 | **Wer hat eingetragen?** Die Geräte-id steckt im Satz. Anzeigen? | nur im Blatt „Ändern“, nicht auf dem Brett |
 | S5 | **QR-Code** für die Einladung braucht Kamera-Zugriff und ein weiteres Paket. | erst Link, QR später |
 | S6 | **Datei verschlüsseln?** Sie enthält das Geheimnis und die Einträge im Klartext. | **entschieden 03.12.2026:** Klartext wie die Sicherung, Hinweis im Blatt |
-| S7 | **Jemanden wieder ausladen** geht nicht, weil alle dasselbe Geheimnis haben. | **entschieden 03.12.2026:** „Teilen beenden“ löst nur das eigene Gerät; wer angelegt hat, kann die Liste auf dem Server löschen und neu einladen (mit S-E) |
+| S7 | **Jemanden wieder ausladen** geht nicht, weil alle dasselbe Geheimnis haben. | **entschieden 03.12.2026:** „Teilen beenden“ löst nur das eigene Gerät; wer angelegt hat, kann die Liste auf dem Server löschen und neu einladen. Der Aufruf ist da (`SyncClient.deleteList`), eine Zeile dafür in der App noch nicht: Die App merkt sich nicht, wer angelegt hat. |
 | S8 | **Hinweis auf Doppelte:** gleiche Person und Sache von zwei Geräten innerhalb einer Minute. | kein Hinweis; wer es sieht, löscht einen |
 
 ## 10. Arbeitspakete
@@ -292,10 +334,10 @@ Server dazukommt.
 | S-A | **gebaut.** **Kern:** Satz-Format, Zusammenführen als reine Funktion, Geräte-id | neu `lib/core/sync/sync_record.dart`, `sync_merge.dart`; `test/core/sync/` | Tests zeigen: Reihenfolge egal, mehrfach anwenden egal, Löschen und Rückgängig, Gleichstand |
 | S-B | **gebaut.** **Speicher:** Schema 3, zwei Tabellen, Journal in den Repositories; „heutigen Abend mitgeben“ (S2) und Zuordnen einer lokalen Person oder Sache auf eine geteilte (S3) als Funktionen ohne Oberfläche | `lib/core/db/tables.dart`, `app_database.dart`, `entry_repository.dart`, `people_repository.dart`, `set_repository.dart`, neu `lib/core/repo/sync_journal.dart`, `sync_repository.dart`; Tests `test/core/repo/sync_repository_test.dart`, `test/core/db/migration_test.dart` | ein geteiltes Set liefert seinen ganzen Stand als Sätze und nimmt Sätze an; ungeteilte Sets verhalten sich wie vorher; nach dem Zuordnen zeigt kein Eintrag und keine Szene mehr auf die alte Kennung |
 | S-C | **gebaut.** **Datei:** senden, einlesen, beitreten per Datei; Blatt „Teilen“ mit der Frage aus S2, Blatt „Beitreten“ mit der Frage aus S3 | `lib/core/sync/sync_file.dart`, `export_service*.dart`, `lib/features/sharing/`, `set_switcher.dart`, `settings_screen.dart`; Tests `test/core/sync/sync_file_test.dart`, `test/features/sharing/` | zwei Geräte stehen nach Hin- und Rücksenden gleich; gelöschte Einträge kommen nicht zurück |
-| S-D | **Server:** Modul im Backend | siehe `TIKKY_SYNC_PLAN.md` in `new-helper` | dort beschrieben |
-| S-E | **Netz:** Verschlüsselung, Abgleich-Dienst, Auslöser, Zustand | neu `lib/core/sync/sync_crypto.dart`, `sync_client.dart`, `sync_service.dart`; `pubspec.yaml` | zwei Geräte sehen Einträge des anderen innerhalb von rund zehn Sekunden; Flugmodus ein und aus verliert nichts |
-| S-F | **Einladung:** Link erzeugen, im Web öffnen, in der App einfügen; Server und Token in den Einstellungen | `lib/app.dart`, `lib/features/settings/`, `lib/features/sharing/` | Beitreten ohne Konto mit einem Link |
-| S-G | **Doku und Gerätetest:** S1 umsetzen, `GERAETETEST.md` um Teilen-Menü, Datei öffnen, zwei Geräte ergänzen | `CLAUDE.md`, `README.md`, `docs/GERAETETEST.md` | – |
+| S-D | **gebaut.** **Server:** Modul im Backend | siehe `TIKKY_SYNC_PLAN.md` in `new-helper` | dort beschrieben |
+| S-E | **gebaut.** **Netz:** Verschlüsselung, Abgleich-Dienst, Auslöser, Zustand | `lib/core/sync/sync_crypto.dart`, `sync_client.dart`, `sync_service.dart`, `sync_providers.dart`; `pubspec.yaml` (`cryptography`, `http`); Tests `test/core/sync/sync_crypto_test.dart`, `sync_service_test.dart` gegen `test/support/fake_sync_server.dart` | zwei Geräte sehen Einträge des anderen innerhalb von rund zehn Sekunden; Flugmodus ein und aus verliert nichts |
+| S-F | **gebaut.** **Einladung:** Link erzeugen, im Web öffnen, in der App einfügen; Server und Token in den Einstellungen | `lib/core/sync/sync_invite.dart`, `lib/app.dart`, `lib/main.dart`, `lib/features/sharing/` (`sync_settings.dart`, `invite_url*.dart`, `share_sheet.dart`); Tests `test/features/sharing/link_sharing_test.dart` | Beitreten ohne Konto mit einem Link |
+| S-G | **gebaut.** **Doku und Gerätetest:** S1 umsetzen, `GERAETETEST.md` um Teilen-Menü, Datei öffnen, zwei Geräte ergänzen | `CLAUDE.md`, `README.md`, `docs/GERAETETEST.md` | – |
 
-S-A bis S-C brauchen keinen Server. S-D hängt von nichts in dieser App ab
-und kann gleichzeitig entstehen.
+Die Tests laufen gegen einen nachgebauten Server. Was nur mit dem echten
+Server und zwei Geräten zu sehen ist, steht in `docs/GERAETETEST.md`.

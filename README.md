@@ -3,7 +3,9 @@
 Mehrere Timer gleichzeitig, als konfigurierbare Spuren nebeneinander:
 Stoppuhr, Timer (Countdown), Intervall, Zähler und Erinnerung. Dazu das
 Protokoll: wer hatte wann was.
-Alles bleibt lokal auf dem Gerät – kein Konto, kein Netzwerk.
+Alles bleibt lokal auf dem Gerät – kein Konto, kein Netzwerk, solange man
+nichts teilt. Ein geteiltes Set geht verschlüsselt an den eigenen Server
+oder als Datei von Gerät zu Gerät (`docs/design/SYNC.md`).
 
 - **Protokoll:** Personen und Sachen der Szene liegen als Brett im
   Tippfeld. Zwei Tipps tragen ein (wer, was); Zeit, Menge und Notiz kommen
@@ -290,7 +292,7 @@ lib/
     tracks/         Spuren-Bildschirm, Spur-Editor, Sets, Tastenkürzel
     history/        Verlauf, Filter, Sitzungsdetails, Export-Dialog
     protocol/       Protokoll: Szene, Eintragsblatt „Ändern“, Filter, Editoren
-    sharing/        Set teilen: Datei senden und einlesen, Beitreten
+    sharing/        Set teilen: Datei oder Link, Beitreten, Server und Token
     alarms/         Klingel-Zustand in der App, Berechtigungs-Hinweis
     settings/       Einstellungen, Design-Editor, Sperrbildschirm
   theme/            Design-Tokens, Vorlagen, Anzeige-Einstellungen

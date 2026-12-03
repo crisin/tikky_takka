@@ -263,9 +263,12 @@ void main() {
     // mistaken for a definite no (it would open a locked app).
     await openFromMore(tester, Strings.navSettings);
     await settle();
-    await reveal(tester, find.byType(AppLockTile));
+    // One after the other: the list only builds what is near the screen.
+    await reveal(tester, find.text(Strings.notificationsUnsupported));
     await settle();
     expect(find.text(Strings.notificationsUnsupported), findsOneWidget);
+    await reveal(tester, find.byType(AppLockTile));
+    await settle();
     expect(find.text(Strings.appLockUnavailable), findsNothing);
     expect(find.text(LockStrings.checkFailedTile), findsOneWidget);
     expect(tester.takeException(), isNull);
