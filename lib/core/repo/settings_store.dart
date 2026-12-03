@@ -46,6 +46,9 @@ abstract final class SettingsKeys {
   /// `"true"` once the first-launch seed data has been written.
   static const seedDone = 'seed.done';
 
+  /// The id of this installation in shared sets (a UUID, made once).
+  static const deviceId = 'sync.deviceId';
+
   /// Prefix for export sheet preferences (owned by the export feature).
   static const exportPrefix = 'export.';
 
@@ -62,7 +65,7 @@ abstract final class SettingsKeys {
   /// imported file must neither switch the lock off nor lock the user out
   /// on a device that cannot authenticate).
   static bool isDeviceLocal(String key) =>
-      key == seedDone || key == appLock || isInternal(key);
+      key == seedDone || key == appLock || key == deviceId || isInternal(key);
 }
 
 /// Key-value settings backed by the database, with a synchronous in-memory

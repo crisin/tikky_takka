@@ -5,6 +5,7 @@ import '../db/app_database.dart';
 import '../domain/domain.dart';
 import 'mappers.dart';
 import 'models.dart';
+import 'sync_journal.dart';
 import 'watch.dart';
 
 /// User-managed persons and substances for protocol tracks.
@@ -17,6 +18,7 @@ class PeopleRepository {
   final AppDatabase _db;
   final Clock _clock;
   final IdGenerator _newId;
+  late final SyncJournal _journal = SyncJournal(_db, _clock);
 
   /// Where a deleted person / substance stood in which scene (set id ->
   /// position), so "Rückgängig" can put it back. Only kept in memory.
@@ -73,6 +75,7 @@ class PeopleRepository {
         updatedAt: Value(now),
       ),
     );
+    await _journal.sceneChanged(set, next);
   }
 
   // -------------------------------------------------------------- persons
@@ -114,9 +117,12 @@ class PeopleRepository {
 
   /// Saves all fields of [person] (matched by id) and bumps `updatedAt`.
   Future<void> updatePerson(Person person) async {
-    await _db
-        .update(_db.persons)
-        .replace(person.copyWith(updatedAt: _clock.nowMs()).toRow());
+    await _db.transaction(() async {
+      await _db
+          .update(_db.persons)
+          .replace(person.copyWith(updatedAt: _clock.nowMs()).toRow());
+      await _journal.refChanged(person.id, person: true);
+    });
   }
 
   /// Hides (or restores) a person. Existing entries keep referring to it.
@@ -143,6 +149,7 @@ class PeopleRepository {
       if (row == null) return null;
       await (_db.delete(_db.persons)..where((p) => p.id.equals(id))).go();
       await _removeFromScenes(id, person: true);
+      await _journal.refDeleted(id, person: true);
       return row.toDomain();
     });
   }
@@ -150,6 +157,7 @@ class PeopleRepository {
   Future<void> restorePerson(Person person) async {
     await _db.transaction(() async {
       await _db.into(_db.persons).insertOnConflictUpdate(person.toRow());
+      await _journal.refChanged(person.id, person: true);
       await _restoreToScenes(person.id, person: true);
     });
   }
@@ -209,9 +217,12 @@ class PeopleRepository {
 
   /// Saves all fields of [substance] (matched by id) and bumps `updatedAt`.
   Future<void> updateSubstance(Substance substance) async {
-    await _db
-        .update(_db.substances)
-        .replace(substance.copyWith(updatedAt: _clock.nowMs()).toRow());
+    await _db.transaction(() async {
+      await _db
+          .update(_db.substances)
+          .replace(substance.copyWith(updatedAt: _clock.nowMs()).toRow());
+      await _journal.refChanged(substance.id, person: false);
+    });
   }
 
   Future<void> setSubstanceArchived(String id, {required bool archived}) async {
@@ -236,6 +247,7 @@ class PeopleRepository {
       if (row == null) return null;
       await (_db.delete(_db.substances)..where((s) => s.id.equals(id))).go();
       await _removeFromScenes(id, person: false);
+      await _journal.refDeleted(id, person: false);
       return row.toDomain();
     });
   }
@@ -243,6 +255,7 @@ class PeopleRepository {
   Future<void> restoreSubstance(Substance substance) async {
     await _db.transaction(() async {
       await _db.into(_db.substances).insertOnConflictUpdate(substance.toRow());
+      await _journal.refChanged(substance.id, person: false);
       await _restoreToScenes(substance.id, person: false);
     });
   }

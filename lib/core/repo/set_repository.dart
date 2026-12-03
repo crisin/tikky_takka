@@ -8,6 +8,7 @@ import 'mappers.dart';
 import 'models.dart';
 import 'session_store.dart';
 import 'settings_store.dart';
+import 'sync_journal.dart';
 import 'watch.dart';
 
 /// CRUD for track sets, plus the first-launch seed data.
@@ -18,6 +19,7 @@ class SetRepository {
   final Clock _clock;
   final IdGenerator _newId;
   final AlarmSync _alarmSync;
+  late final SyncJournal _journal = SyncJournal(_db, _clock);
 
   Future<List<TrackSet>> getSets({bool includeArchived = false}) async {
     final query = _db.select(_db.trackSets)
@@ -68,9 +70,15 @@ class SetRepository {
 
   /// Saves all fields of [set] (matched by id) and bumps `updatedAt`.
   Future<void> updateSet(TrackSet set) async {
-    await _db
-        .update(_db.trackSets)
-        .replace(set.copyWith(updatedAt: _clock.nowMs()).toRow());
+    await _db.transaction(() async {
+      final before = await getSet(set.id);
+      await _db
+          .update(_db.trackSets)
+          .replace(set.copyWith(updatedAt: _clock.nowMs()).toRow());
+      if (before == null) return;
+      if (before.name != set.name) await _journal.setRenamed(set.id);
+      await _journal.sceneChanged(before, set);
+    });
   }
 
   /// Stores the scene of a set: who is here ([personIds]) and today's main
@@ -94,13 +102,17 @@ class SetRepository {
           updatedAt: Value(_clock.nowMs()),
         ),
       );
+      await _journal.sceneChanged(current, next);
     });
   }
 
   Future<void> renameSet(String id, String name) async {
-    await (_db.update(_db.trackSets)..where((s) => s.id.equals(id))).write(
-      TrackSetsCompanion(name: Value(name), updatedAt: Value(_clock.nowMs())),
-    );
+    await _db.transaction(() async {
+      await (_db.update(_db.trackSets)..where((s) => s.id.equals(id))).write(
+        TrackSetsCompanion(name: Value(name), updatedAt: Value(_clock.nowMs())),
+      );
+      await _journal.setRenamed(id);
+    });
   }
 
   Future<void> setArchived(String id, {required bool archived}) async {
@@ -150,6 +162,8 @@ class SetRepository {
         await (_db.delete(_db.tracks)..where((t) => t.setId.equals(id))).go();
       }
       await (_db.delete(_db.trackSets)..where((s) => s.id.equals(id))).go();
+      // Leaves the shared set on this device only; nothing is sent.
+      await _journal.forget(id);
     });
     for (final trackId in trackIds) {
       await _alarmSync.cancelTrack(trackId);

@@ -4539,6 +4539,989 @@ class SubstancesCompanion extends UpdateCompanion<SubstanceRow> {
   }
 }
 
+class $SharedSetsTable extends SharedSets
+    with TableInfo<$SharedSetsTable, SharedSetRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SharedSetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _setIdMeta = const VerificationMeta('setId');
+  @override
+  late final GeneratedColumn<String> setId = GeneratedColumn<String>(
+    'set_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _secretMeta = const VerificationMeta('secret');
+  @override
+  late final GeneratedColumn<String> secret = GeneratedColumn<String>(
+    'secret',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverUrlMeta = const VerificationMeta(
+    'serverUrl',
+  );
+  @override
+  late final GeneratedColumn<String> serverUrl = GeneratedColumn<String>(
+    'server_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pulledSeqMeta = const VerificationMeta(
+    'pulledSeq',
+  );
+  @override
+  late final GeneratedColumn<int> pulledSeq = GeneratedColumn<int>(
+    'pulled_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sharedSinceMeta = const VerificationMeta(
+    'sharedSince',
+  );
+  @override
+  late final GeneratedColumn<int> sharedSince = GeneratedColumn<int>(
+    'shared_since',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _extraJsonMeta = const VerificationMeta(
+    'extraJson',
+  );
+  @override
+  late final GeneratedColumn<String> extraJson = GeneratedColumn<String>(
+    'extra_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    setId,
+    secret,
+    serverUrl,
+    pulledSeq,
+    sharedSince,
+    createdAt,
+    extraJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'shared_sets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SharedSetRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('set_id')) {
+      context.handle(
+        _setIdMeta,
+        setId.isAcceptableOrUnknown(data['set_id']!, _setIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_setIdMeta);
+    }
+    if (data.containsKey('secret')) {
+      context.handle(
+        _secretMeta,
+        secret.isAcceptableOrUnknown(data['secret']!, _secretMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_secretMeta);
+    }
+    if (data.containsKey('server_url')) {
+      context.handle(
+        _serverUrlMeta,
+        serverUrl.isAcceptableOrUnknown(data['server_url']!, _serverUrlMeta),
+      );
+    }
+    if (data.containsKey('pulled_seq')) {
+      context.handle(
+        _pulledSeqMeta,
+        pulledSeq.isAcceptableOrUnknown(data['pulled_seq']!, _pulledSeqMeta),
+      );
+    }
+    if (data.containsKey('shared_since')) {
+      context.handle(
+        _sharedSinceMeta,
+        sharedSince.isAcceptableOrUnknown(
+          data['shared_since']!,
+          _sharedSinceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('extra_json')) {
+      context.handle(
+        _extraJsonMeta,
+        extraJson.isAcceptableOrUnknown(data['extra_json']!, _extraJsonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {setId};
+  @override
+  SharedSetRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SharedSetRow(
+      setId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}set_id'],
+      )!,
+      secret: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}secret'],
+      )!,
+      serverUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_url'],
+      ),
+      pulledSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pulled_seq'],
+      )!,
+      sharedSince: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}shared_since'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      extraJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}extra_json'],
+      ),
+    );
+  }
+
+  @override
+  $SharedSetsTable createAlias(String alias) {
+    return $SharedSetsTable(attachedDatabase, alias);
+  }
+}
+
+class SharedSetRow extends DataClass implements Insertable<SharedSetRow> {
+  final String setId;
+
+  /// The invite secret (base64url of 32 random bytes).
+  final String secret;
+
+  /// NULL = shared by file only.
+  final String? serverUrl;
+
+  /// The last server sequence number this device has pulled.
+  final int pulledSeq;
+
+  /// When this device started to share the set (UTC milliseconds).
+  final int sharedSince;
+  final int createdAt;
+  final String? extraJson;
+  const SharedSetRow({
+    required this.setId,
+    required this.secret,
+    this.serverUrl,
+    required this.pulledSeq,
+    required this.sharedSince,
+    required this.createdAt,
+    this.extraJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['set_id'] = Variable<String>(setId);
+    map['secret'] = Variable<String>(secret);
+    if (!nullToAbsent || serverUrl != null) {
+      map['server_url'] = Variable<String>(serverUrl);
+    }
+    map['pulled_seq'] = Variable<int>(pulledSeq);
+    map['shared_since'] = Variable<int>(sharedSince);
+    map['created_at'] = Variable<int>(createdAt);
+    if (!nullToAbsent || extraJson != null) {
+      map['extra_json'] = Variable<String>(extraJson);
+    }
+    return map;
+  }
+
+  SharedSetsCompanion toCompanion(bool nullToAbsent) {
+    return SharedSetsCompanion(
+      setId: Value(setId),
+      secret: Value(secret),
+      serverUrl: serverUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUrl),
+      pulledSeq: Value(pulledSeq),
+      sharedSince: Value(sharedSince),
+      createdAt: Value(createdAt),
+      extraJson: extraJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extraJson),
+    );
+  }
+
+  factory SharedSetRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SharedSetRow(
+      setId: serializer.fromJson<String>(json['setId']),
+      secret: serializer.fromJson<String>(json['secret']),
+      serverUrl: serializer.fromJson<String?>(json['serverUrl']),
+      pulledSeq: serializer.fromJson<int>(json['pulledSeq']),
+      sharedSince: serializer.fromJson<int>(json['sharedSince']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      extraJson: serializer.fromJson<String?>(json['extraJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'setId': serializer.toJson<String>(setId),
+      'secret': serializer.toJson<String>(secret),
+      'serverUrl': serializer.toJson<String?>(serverUrl),
+      'pulledSeq': serializer.toJson<int>(pulledSeq),
+      'sharedSince': serializer.toJson<int>(sharedSince),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'extraJson': serializer.toJson<String?>(extraJson),
+    };
+  }
+
+  SharedSetRow copyWith({
+    String? setId,
+    String? secret,
+    Value<String?> serverUrl = const Value.absent(),
+    int? pulledSeq,
+    int? sharedSince,
+    int? createdAt,
+    Value<String?> extraJson = const Value.absent(),
+  }) => SharedSetRow(
+    setId: setId ?? this.setId,
+    secret: secret ?? this.secret,
+    serverUrl: serverUrl.present ? serverUrl.value : this.serverUrl,
+    pulledSeq: pulledSeq ?? this.pulledSeq,
+    sharedSince: sharedSince ?? this.sharedSince,
+    createdAt: createdAt ?? this.createdAt,
+    extraJson: extraJson.present ? extraJson.value : this.extraJson,
+  );
+  SharedSetRow copyWithCompanion(SharedSetsCompanion data) {
+    return SharedSetRow(
+      setId: data.setId.present ? data.setId.value : this.setId,
+      secret: data.secret.present ? data.secret.value : this.secret,
+      serverUrl: data.serverUrl.present ? data.serverUrl.value : this.serverUrl,
+      pulledSeq: data.pulledSeq.present ? data.pulledSeq.value : this.pulledSeq,
+      sharedSince: data.sharedSince.present
+          ? data.sharedSince.value
+          : this.sharedSince,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      extraJson: data.extraJson.present ? data.extraJson.value : this.extraJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SharedSetRow(')
+          ..write('setId: $setId, ')
+          ..write('secret: $secret, ')
+          ..write('serverUrl: $serverUrl, ')
+          ..write('pulledSeq: $pulledSeq, ')
+          ..write('sharedSince: $sharedSince, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('extraJson: $extraJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    setId,
+    secret,
+    serverUrl,
+    pulledSeq,
+    sharedSince,
+    createdAt,
+    extraJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SharedSetRow &&
+          other.setId == this.setId &&
+          other.secret == this.secret &&
+          other.serverUrl == this.serverUrl &&
+          other.pulledSeq == this.pulledSeq &&
+          other.sharedSince == this.sharedSince &&
+          other.createdAt == this.createdAt &&
+          other.extraJson == this.extraJson);
+}
+
+class SharedSetsCompanion extends UpdateCompanion<SharedSetRow> {
+  final Value<String> setId;
+  final Value<String> secret;
+  final Value<String?> serverUrl;
+  final Value<int> pulledSeq;
+  final Value<int> sharedSince;
+  final Value<int> createdAt;
+  final Value<String?> extraJson;
+  final Value<int> rowid;
+  const SharedSetsCompanion({
+    this.setId = const Value.absent(),
+    this.secret = const Value.absent(),
+    this.serverUrl = const Value.absent(),
+    this.pulledSeq = const Value.absent(),
+    this.sharedSince = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.extraJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SharedSetsCompanion.insert({
+    required String setId,
+    required String secret,
+    this.serverUrl = const Value.absent(),
+    this.pulledSeq = const Value.absent(),
+    this.sharedSince = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.extraJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : setId = Value(setId),
+       secret = Value(secret);
+  static Insertable<SharedSetRow> custom({
+    Expression<String>? setId,
+    Expression<String>? secret,
+    Expression<String>? serverUrl,
+    Expression<int>? pulledSeq,
+    Expression<int>? sharedSince,
+    Expression<int>? createdAt,
+    Expression<String>? extraJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (setId != null) 'set_id': setId,
+      if (secret != null) 'secret': secret,
+      if (serverUrl != null) 'server_url': serverUrl,
+      if (pulledSeq != null) 'pulled_seq': pulledSeq,
+      if (sharedSince != null) 'shared_since': sharedSince,
+      if (createdAt != null) 'created_at': createdAt,
+      if (extraJson != null) 'extra_json': extraJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SharedSetsCompanion copyWith({
+    Value<String>? setId,
+    Value<String>? secret,
+    Value<String?>? serverUrl,
+    Value<int>? pulledSeq,
+    Value<int>? sharedSince,
+    Value<int>? createdAt,
+    Value<String?>? extraJson,
+    Value<int>? rowid,
+  }) {
+    return SharedSetsCompanion(
+      setId: setId ?? this.setId,
+      secret: secret ?? this.secret,
+      serverUrl: serverUrl ?? this.serverUrl,
+      pulledSeq: pulledSeq ?? this.pulledSeq,
+      sharedSince: sharedSince ?? this.sharedSince,
+      createdAt: createdAt ?? this.createdAt,
+      extraJson: extraJson ?? this.extraJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (setId.present) {
+      map['set_id'] = Variable<String>(setId.value);
+    }
+    if (secret.present) {
+      map['secret'] = Variable<String>(secret.value);
+    }
+    if (serverUrl.present) {
+      map['server_url'] = Variable<String>(serverUrl.value);
+    }
+    if (pulledSeq.present) {
+      map['pulled_seq'] = Variable<int>(pulledSeq.value);
+    }
+    if (sharedSince.present) {
+      map['shared_since'] = Variable<int>(sharedSince.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (extraJson.present) {
+      map['extra_json'] = Variable<String>(extraJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SharedSetsCompanion(')
+          ..write('setId: $setId, ')
+          ..write('secret: $secret, ')
+          ..write('serverUrl: $serverUrl, ')
+          ..write('pulledSeq: $pulledSeq, ')
+          ..write('sharedSince: $sharedSince, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('extraJson: $extraJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncItemsTable extends SyncItems
+    with TableInfo<$SyncItemsTable, SyncItemRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _setIdMeta = const VerificationMeta('setId');
+  @override
+  late final GeneratedColumn<String> setId = GeneratedColumn<String>(
+    'set_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _deviceMeta = const VerificationMeta('device');
+  @override
+  late final GeneratedColumn<String> device = GeneratedColumn<String>(
+    'device',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dataJsonMeta = const VerificationMeta(
+    'dataJson',
+  );
+  @override
+  late final GeneratedColumn<String> dataJson = GeneratedColumn<String>(
+    'data_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    setId,
+    kind,
+    id,
+    updatedAt,
+    deleted,
+    dirty,
+    device,
+    dataJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncItemRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('set_id')) {
+      context.handle(
+        _setIdMeta,
+        setId.isAcceptableOrUnknown(data['set_id']!, _setIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_setIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('device')) {
+      context.handle(
+        _deviceMeta,
+        device.isAcceptableOrUnknown(data['device']!, _deviceMeta),
+      );
+    }
+    if (data.containsKey('data_json')) {
+      context.handle(
+        _dataJsonMeta,
+        dataJson.isAcceptableOrUnknown(data['data_json']!, _dataJsonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {setId, kind, id};
+  @override
+  SyncItemRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncItemRow(
+      setId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}set_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      device: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device'],
+      ),
+      dataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data_json'],
+      ),
+    );
+  }
+
+  @override
+  $SyncItemsTable createAlias(String alias) {
+    return $SyncItemsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncItemRow extends DataClass implements Insertable<SyncItemRow> {
+  final String setId;
+
+  /// One of `SyncKind`.
+  final String kind;
+  final String id;
+
+  /// When the current state was written (UTC milliseconds). This, not the
+  /// `updated_at` of the content row, decides which state wins.
+  final int updatedAt;
+  final bool deleted;
+
+  /// Not sent yet.
+  final bool dirty;
+
+  /// The device that wrote the current state; NULL = this one.
+  final String? device;
+  final String? dataJson;
+  const SyncItemRow({
+    required this.setId,
+    required this.kind,
+    required this.id,
+    required this.updatedAt,
+    required this.deleted,
+    required this.dirty,
+    this.device,
+    this.dataJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['set_id'] = Variable<String>(setId);
+    map['kind'] = Variable<String>(kind);
+    map['id'] = Variable<String>(id);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['deleted'] = Variable<bool>(deleted);
+    map['dirty'] = Variable<bool>(dirty);
+    if (!nullToAbsent || device != null) {
+      map['device'] = Variable<String>(device);
+    }
+    if (!nullToAbsent || dataJson != null) {
+      map['data_json'] = Variable<String>(dataJson);
+    }
+    return map;
+  }
+
+  SyncItemsCompanion toCompanion(bool nullToAbsent) {
+    return SyncItemsCompanion(
+      setId: Value(setId),
+      kind: Value(kind),
+      id: Value(id),
+      updatedAt: Value(updatedAt),
+      deleted: Value(deleted),
+      dirty: Value(dirty),
+      device: device == null && nullToAbsent
+          ? const Value.absent()
+          : Value(device),
+      dataJson: dataJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dataJson),
+    );
+  }
+
+  factory SyncItemRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncItemRow(
+      setId: serializer.fromJson<String>(json['setId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      id: serializer.fromJson<String>(json['id']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      device: serializer.fromJson<String?>(json['device']),
+      dataJson: serializer.fromJson<String?>(json['dataJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'setId': serializer.toJson<String>(setId),
+      'kind': serializer.toJson<String>(kind),
+      'id': serializer.toJson<String>(id),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deleted': serializer.toJson<bool>(deleted),
+      'dirty': serializer.toJson<bool>(dirty),
+      'device': serializer.toJson<String?>(device),
+      'dataJson': serializer.toJson<String?>(dataJson),
+    };
+  }
+
+  SyncItemRow copyWith({
+    String? setId,
+    String? kind,
+    String? id,
+    int? updatedAt,
+    bool? deleted,
+    bool? dirty,
+    Value<String?> device = const Value.absent(),
+    Value<String?> dataJson = const Value.absent(),
+  }) => SyncItemRow(
+    setId: setId ?? this.setId,
+    kind: kind ?? this.kind,
+    id: id ?? this.id,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deleted: deleted ?? this.deleted,
+    dirty: dirty ?? this.dirty,
+    device: device.present ? device.value : this.device,
+    dataJson: dataJson.present ? dataJson.value : this.dataJson,
+  );
+  SyncItemRow copyWithCompanion(SyncItemsCompanion data) {
+    return SyncItemRow(
+      setId: data.setId.present ? data.setId.value : this.setId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      id: data.id.present ? data.id.value : this.id,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      device: data.device.present ? data.device.value : this.device,
+      dataJson: data.dataJson.present ? data.dataJson.value : this.dataJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncItemRow(')
+          ..write('setId: $setId, ')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('dirty: $dirty, ')
+          ..write('device: $device, ')
+          ..write('dataJson: $dataJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(setId, kind, id, updatedAt, deleted, dirty, device, dataJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncItemRow &&
+          other.setId == this.setId &&
+          other.kind == this.kind &&
+          other.id == this.id &&
+          other.updatedAt == this.updatedAt &&
+          other.deleted == this.deleted &&
+          other.dirty == this.dirty &&
+          other.device == this.device &&
+          other.dataJson == this.dataJson);
+}
+
+class SyncItemsCompanion extends UpdateCompanion<SyncItemRow> {
+  final Value<String> setId;
+  final Value<String> kind;
+  final Value<String> id;
+  final Value<int> updatedAt;
+  final Value<bool> deleted;
+  final Value<bool> dirty;
+  final Value<String?> device;
+  final Value<String?> dataJson;
+  final Value<int> rowid;
+  const SyncItemsCompanion({
+    this.setId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.id = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.device = const Value.absent(),
+    this.dataJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncItemsCompanion.insert({
+    required String setId,
+    required String kind,
+    required String id,
+    required int updatedAt,
+    this.deleted = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.device = const Value.absent(),
+    this.dataJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : setId = Value(setId),
+       kind = Value(kind),
+       id = Value(id),
+       updatedAt = Value(updatedAt);
+  static Insertable<SyncItemRow> custom({
+    Expression<String>? setId,
+    Expression<String>? kind,
+    Expression<String>? id,
+    Expression<int>? updatedAt,
+    Expression<bool>? deleted,
+    Expression<bool>? dirty,
+    Expression<String>? device,
+    Expression<String>? dataJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (setId != null) 'set_id': setId,
+      if (kind != null) 'kind': kind,
+      if (id != null) 'id': id,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deleted != null) 'deleted': deleted,
+      if (dirty != null) 'dirty': dirty,
+      if (device != null) 'device': device,
+      if (dataJson != null) 'data_json': dataJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncItemsCompanion copyWith({
+    Value<String>? setId,
+    Value<String>? kind,
+    Value<String>? id,
+    Value<int>? updatedAt,
+    Value<bool>? deleted,
+    Value<bool>? dirty,
+    Value<String?>? device,
+    Value<String?>? dataJson,
+    Value<int>? rowid,
+  }) {
+    return SyncItemsCompanion(
+      setId: setId ?? this.setId,
+      kind: kind ?? this.kind,
+      id: id ?? this.id,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deleted: deleted ?? this.deleted,
+      dirty: dirty ?? this.dirty,
+      device: device ?? this.device,
+      dataJson: dataJson ?? this.dataJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (setId.present) {
+      map['set_id'] = Variable<String>(setId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (device.present) {
+      map['device'] = Variable<String>(device.value);
+    }
+    if (dataJson.present) {
+      map['data_json'] = Variable<String>(dataJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncItemsCompanion(')
+          ..write('setId: $setId, ')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('dirty: $dirty, ')
+          ..write('device: $device, ')
+          ..write('dataJson: $dataJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SettingsTable extends Settings
     with TableInfo<$SettingsTable, SettingRow> {
   @override
@@ -4809,6 +5792,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $EntriesTable entries = $EntriesTable(this);
   late final $PersonsTable persons = $PersonsTable(this);
   late final $SubstancesTable substances = $SubstancesTable(this);
+  late final $SharedSetsTable sharedSets = $SharedSetsTable(this);
+  late final $SyncItemsTable syncItems = $SyncItemsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final Index idxSetsSort = Index(
     'idx_sets_sort',
@@ -4862,6 +5847,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_entries_substance',
     'CREATE INDEX idx_entries_substance ON entries (substance_id)',
   );
+  late final Index idxSyncItemsRef = Index(
+    'idx_sync_items_ref',
+    'CREATE INDEX idx_sync_items_ref ON sync_items (kind, id)',
+  );
+  late final Index idxSyncItemsDirty = Index(
+    'idx_sync_items_dirty',
+    'CREATE INDEX idx_sync_items_dirty ON sync_items (set_id, dirty)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4874,6 +5867,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     entries,
     persons,
     substances,
+    sharedSets,
+    syncItems,
     settings,
     idxSetsSort,
     idxTracksSet,
@@ -4888,6 +5883,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxEntriesAt,
     idxEntriesPerson,
     idxEntriesSubstance,
+    idxSyncItemsRef,
+    idxSyncItemsDirty,
   ];
 }
 
@@ -7104,6 +8101,517 @@ typedef $$SubstancesTableProcessedTableManager =
       SubstanceRow,
       PrefetchHooks Function()
     >;
+typedef $$SharedSetsTableCreateCompanionBuilder = SharedSetsCompanion Function({
+  required String setId,
+  required String secret,
+  Value<String?> serverUrl,
+  Value<int> pulledSeq,
+  Value<int> sharedSince,
+  Value<int> createdAt,
+  Value<String?> extraJson,
+  Value<int> rowid,
+});
+typedef $$SharedSetsTableUpdateCompanionBuilder = SharedSetsCompanion Function({
+  Value<String> setId,
+  Value<String> secret,
+  Value<String?> serverUrl,
+  Value<int> pulledSeq,
+  Value<int> sharedSince,
+  Value<int> createdAt,
+  Value<String?> extraJson,
+  Value<int> rowid,
+});
+
+class $$SharedSetsTableFilterComposer
+    extends Composer<_$AppDatabase, $SharedSetsTable> {
+  $$SharedSetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get setId => $composableBuilder(
+    column: $table.setId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get secret => $composableBuilder(
+    column: $table.secret,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pulledSeq => $composableBuilder(
+    column: $table.pulledSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sharedSince => $composableBuilder(
+    column: $table.sharedSince,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get extraJson => $composableBuilder(
+    column: $table.extraJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SharedSetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SharedSetsTable> {
+  $$SharedSetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get setId => $composableBuilder(
+    column: $table.setId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get secret => $composableBuilder(
+    column: $table.secret,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pulledSeq => $composableBuilder(
+    column: $table.pulledSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sharedSince => $composableBuilder(
+    column: $table.sharedSince,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get extraJson => $composableBuilder(
+    column: $table.extraJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SharedSetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SharedSetsTable> {
+  $$SharedSetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get setId =>
+      $composableBuilder(column: $table.setId, builder: (column) => column);
+
+  GeneratedColumn<String> get secret =>
+      $composableBuilder(column: $table.secret, builder: (column) => column);
+
+  GeneratedColumn<String> get serverUrl =>
+      $composableBuilder(column: $table.serverUrl, builder: (column) => column);
+
+  GeneratedColumn<int> get pulledSeq =>
+      $composableBuilder(column: $table.pulledSeq, builder: (column) => column);
+
+  GeneratedColumn<int> get sharedSince => $composableBuilder(
+    column: $table.sharedSince,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get extraJson =>
+      $composableBuilder(column: $table.extraJson, builder: (column) => column);
+}
+
+class $$SharedSetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SharedSetsTable,
+          SharedSetRow,
+          $$SharedSetsTableFilterComposer,
+          $$SharedSetsTableOrderingComposer,
+          $$SharedSetsTableAnnotationComposer,
+          $$SharedSetsTableCreateCompanionBuilder,
+          $$SharedSetsTableUpdateCompanionBuilder,
+          (
+            SharedSetRow,
+            BaseReferences<_$AppDatabase, $SharedSetsTable, SharedSetRow>,
+          ),
+          SharedSetRow,
+          PrefetchHooks Function()
+        > {
+  $$SharedSetsTableTableManager(_$AppDatabase db, $SharedSetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SharedSetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SharedSetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SharedSetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> setId = const Value.absent(),
+                Value<String> secret = const Value.absent(),
+                Value<String?> serverUrl = const Value.absent(),
+                Value<int> pulledSeq = const Value.absent(),
+                Value<int> sharedSince = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<String?> extraJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SharedSetsCompanion(
+                setId: setId,
+                secret: secret,
+                serverUrl: serverUrl,
+                pulledSeq: pulledSeq,
+                sharedSince: sharedSince,
+                createdAt: createdAt,
+                extraJson: extraJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String setId,
+                required String secret,
+                Value<String?> serverUrl = const Value.absent(),
+                Value<int> pulledSeq = const Value.absent(),
+                Value<int> sharedSince = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<String?> extraJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SharedSetsCompanion.insert(
+                setId: setId,
+                secret: secret,
+                serverUrl: serverUrl,
+                pulledSeq: pulledSeq,
+                sharedSince: sharedSince,
+                createdAt: createdAt,
+                extraJson: extraJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SharedSetsTable, SharedSetRow>(table),
+                  BaseReferences<_$AppDatabase, $SharedSetsTable, SharedSetRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SharedSetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SharedSetsTable,
+      SharedSetRow,
+      $$SharedSetsTableFilterComposer,
+      $$SharedSetsTableOrderingComposer,
+      $$SharedSetsTableAnnotationComposer,
+      $$SharedSetsTableCreateCompanionBuilder,
+      $$SharedSetsTableUpdateCompanionBuilder,
+      (
+        SharedSetRow,
+        BaseReferences<_$AppDatabase, $SharedSetsTable, SharedSetRow>,
+      ),
+      SharedSetRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncItemsTableCreateCompanionBuilder = SyncItemsCompanion Function({
+  required String setId,
+  required String kind,
+  required String id,
+  required int updatedAt,
+  Value<bool> deleted,
+  Value<bool> dirty,
+  Value<String?> device,
+  Value<String?> dataJson,
+  Value<int> rowid,
+});
+typedef $$SyncItemsTableUpdateCompanionBuilder = SyncItemsCompanion Function({
+  Value<String> setId,
+  Value<String> kind,
+  Value<String> id,
+  Value<int> updatedAt,
+  Value<bool> deleted,
+  Value<bool> dirty,
+  Value<String?> device,
+  Value<String?> dataJson,
+  Value<int> rowid,
+});
+
+class $$SyncItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncItemsTable> {
+  $$SyncItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get setId => $composableBuilder(
+    column: $table.setId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get device => $composableBuilder(
+    column: $table.device,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dataJson => $composableBuilder(
+    column: $table.dataJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncItemsTable> {
+  $$SyncItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get setId => $composableBuilder(
+    column: $table.setId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get device => $composableBuilder(
+    column: $table.device,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dataJson => $composableBuilder(
+    column: $table.dataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncItemsTable> {
+  $$SyncItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get setId =>
+      $composableBuilder(column: $table.setId, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<String> get device =>
+      $composableBuilder(column: $table.device, builder: (column) => column);
+
+  GeneratedColumn<String> get dataJson =>
+      $composableBuilder(column: $table.dataJson, builder: (column) => column);
+}
+
+class $$SyncItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncItemsTable,
+          SyncItemRow,
+          $$SyncItemsTableFilterComposer,
+          $$SyncItemsTableOrderingComposer,
+          $$SyncItemsTableAnnotationComposer,
+          $$SyncItemsTableCreateCompanionBuilder,
+          $$SyncItemsTableUpdateCompanionBuilder,
+          (
+            SyncItemRow,
+            BaseReferences<_$AppDatabase, $SyncItemsTable, SyncItemRow>,
+          ),
+          SyncItemRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncItemsTableTableManager(_$AppDatabase db, $SyncItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> setId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> device = const Value.absent(),
+                Value<String?> dataJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncItemsCompanion(
+                setId: setId,
+                kind: kind,
+                id: id,
+                updatedAt: updatedAt,
+                deleted: deleted,
+                dirty: dirty,
+                device: device,
+                dataJson: dataJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String setId,
+                required String kind,
+                required String id,
+                required int updatedAt,
+                Value<bool> deleted = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> device = const Value.absent(),
+                Value<String?> dataJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncItemsCompanion.insert(
+                setId: setId,
+                kind: kind,
+                id: id,
+                updatedAt: updatedAt,
+                deleted: deleted,
+                dirty: dirty,
+                device: device,
+                dataJson: dataJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncItemsTable, SyncItemRow>(table),
+                  BaseReferences<_$AppDatabase, $SyncItemsTable, SyncItemRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncItemsTable,
+      SyncItemRow,
+      $$SyncItemsTableFilterComposer,
+      $$SyncItemsTableOrderingComposer,
+      $$SyncItemsTableAnnotationComposer,
+      $$SyncItemsTableCreateCompanionBuilder,
+      $$SyncItemsTableUpdateCompanionBuilder,
+      (
+        SyncItemRow,
+        BaseReferences<_$AppDatabase, $SyncItemsTable, SyncItemRow>,
+      ),
+      SyncItemRow,
+      PrefetchHooks Function()
+    >;
 typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   required String key,
   required String value,
@@ -7288,6 +8796,10 @@ class $AppDatabaseManager {
       $$PersonsTableTableManager(_db, _db.persons);
   $$SubstancesTableTableManager get substances =>
       $$SubstancesTableTableManager(_db, _db.substances);
+  $$SharedSetsTableTableManager get sharedSets =>
+      $$SharedSetsTableTableManager(_db, _db.sharedSets);
+  $$SyncItemsTableTableManager get syncItems =>
+      $$SyncItemsTableTableManager(_db, _db.syncItems);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
 }

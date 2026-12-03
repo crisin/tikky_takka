@@ -11,7 +11,7 @@ import 'package:tikky_takka/core/services/alarms/alarm_service.dart';
 /// A fully wired repository layer on an in-memory database with a fake
 /// clock, deterministic ids and a recording alarm service.
 class TestEnv {
-  TestEnv({int startMs = 1000000})
+  TestEnv({int startMs = 1000000, this.idPrefix = 'id'})
     : db = AppDatabase.inMemory(),
       clock = FakeClock(startMs),
       alarms = RecordingAlarmService() {
@@ -25,6 +25,7 @@ class TestEnv {
     people = PeopleRepository(db, clock, newId);
     entries = EntryRepository(db, clock, newId);
     backup = BackupRepository(db, clock, history, alarmSync);
+    sync = SyncRepository(db, clock, newId);
   }
 
   final AppDatabase db;
@@ -38,10 +39,15 @@ class TestEnv {
   late final PeopleRepository people;
   late final EntryRepository entries;
   late final BackupRepository backup;
+  late final SyncRepository sync;
+
+  /// Distinguishes the ids of several environments in one test (two
+  /// devices).
+  final String idPrefix;
 
   int _id = 0;
 
-  String newId() => 'id-${(++_id).toString().padLeft(4, '0')}';
+  String newId() => '$idPrefix-${(++_id).toString().padLeft(4, '0')}';
 
   /// Creates a set and returns it.
   Future<TrackSet> makeSet([String name = 'Set']) => sets.createSet(name: name);
