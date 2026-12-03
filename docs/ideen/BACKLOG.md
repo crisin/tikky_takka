@@ -29,7 +29,11 @@ Alle Punkte betreffen den Protokoll-Modus ("Baller-Modus").
   eigenen Handy seinen Status sieht, auch wenn alles auf einem Handy erfasst
   wurde. Das bräuchte Abgleich zwischen Geräten und widerspricht "komplett
   lokal". Ohne Abgleich geht: ein Handy erfasst für alle. So ist es jetzt
-  gebaut (Nr. 1–4); die Frage nach mehreren Geräten bleibt offen.
+  gebaut (Nr. 1–4). Für mehrere Geräte gibt es seit 03.12.2026 ein Konzept:
+  `docs/design/SYNC.md` (geteiltes Set, Abgleich per Datei und über einen
+  eigenen Server, Inhalte verschlüsselt). Gebaut sind beide Wege, per
+  Datei und über den Server mit Einladung per Link (S-A bis S-G); der Test
+  auf zwei echten Geräten steht aus.
 - **Ampel-Regeln (Nr. 5):** Die Farben können nur aus selbst eingestellten
   Werten kommen (Sperrzeiten, eigene Schwellen). Die App bringt keine
   Dosierungs-, Abstands- oder Kombinationsregeln mit und bewertet keine

@@ -61,6 +61,8 @@ class AppReset {
         _db.trackSets,
         _db.persons,
         _db.substances,
+        _db.syncItems,
+        _db.sharedSets,
         _db.settings,
       ];
       for (final table in tables) {

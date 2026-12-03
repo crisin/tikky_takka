@@ -6,6 +6,7 @@ import '../domain/domain.dart';
 import '../engine/derive.dart';
 import 'mappers.dart';
 import 'models.dart';
+import 'sync_journal.dart';
 import 'watch.dart';
 
 /// The protocol entries ("who had what, when").
@@ -18,14 +19,21 @@ class EntryRepository {
   final AppDatabase _db;
   final Clock _clock;
   final IdGenerator _newId;
+  late final SyncJournal _journal = SyncJournal(_db, _clock);
 
   /// Writes an entry at [at] (default: now).
+  ///
+  /// [setId] is the set whose board the entry was made on; when that set is
+  /// shared, the entry is shared with it. [likeEntryId] shares it wherever
+  /// that entry is shared ("Nochmal").
   Future<Entry> add({
     required String personId,
     required String substanceId,
     int? at,
     String? amount,
     String? note,
+    String? setId,
+    String? likeEntryId,
   }) async {
     final now = _clock.nowMs();
     final entry = Entry(
@@ -38,7 +46,10 @@ class EntryRepository {
       createdAt: now,
       updatedAt: now,
     );
-    await _db.into(_db.entries).insert(entry.toRow());
+    await _db.transaction(() async {
+      await _db.into(_db.entries).insert(entry.toRow());
+      await _journal.entryAdded(entry, setId: setId, likeEntryId: likeEntryId);
+    });
     return entry;
   }
 
@@ -50,20 +61,30 @@ class EntryRepository {
       note: () => _clean(entry.note),
       updatedAt: _clock.nowMs(),
     );
-    return _db.update(_db.entries).replace(next.toRow());
+    return _db.transaction(() async {
+      final found = await _db.update(_db.entries).replace(next.toRow());
+      if (found) await _journal.entryChanged(next);
+      return found;
+    });
   }
 
   /// Removes the entry and returns it, or `null` when it did not exist.
   Future<Entry?> delete(String id) async {
     final entry = await get(id);
     if (entry == null) return null;
-    await (_db.delete(_db.entries)..where((e) => e.id.equals(id))).go();
+    await _db.transaction(() async {
+      await (_db.delete(_db.entries)..where((e) => e.id.equals(id))).go();
+      await _journal.entryDeleted(id);
+    });
     return entry;
   }
 
   /// Puts back an entry exactly as it was (undo of [delete] or of an edit).
   Future<void> restore(Entry entry) async {
-    await _db.into(_db.entries).insertOnConflictUpdate(entry.toRow());
+    await _db.transaction(() async {
+      await _db.into(_db.entries).insertOnConflictUpdate(entry.toRow());
+      await _journal.entryChanged(entry);
+    });
   }
 
   Future<Entry?> get(String id) async {

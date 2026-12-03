@@ -58,6 +58,42 @@ Je Fall: Timer starten, dann wie angegeben verlassen.
       über die Dateien-App: alles wieder da.
 - [ ] Daten überleben ein Update über TestFlight (neuen Build
       installieren).
+- [ ] Set teilen → „Als Datei senden“: Teilen-Menü erscheint, die Datei
+      heißt `<Set>.tikky` und kommt per AirDrop / Quick Share / Messenger an.
+      Abbrechen im Teilen-Menü: Das Set bleibt ungeteilt.
+- [ ] Zweites Gerät: Einstellungen → Daten → „Geteiltes Set einlesen“. Die
+      Dateiauswahl lässt die `.tikky`-Datei wählen (Android: nicht
+      ausgegraut; iOS: aus „Dateien“). Das Set erscheint und ist aktiv.
+- [ ] Auf beiden Geräten eintragen, Datei hin und zurück senden: Beide
+      zeigen dieselben Einträge. Einen Eintrag löschen, wieder senden: Er
+      kommt nicht zurück.
+
+Geteiltes Set über den Server (`docs/design/SYNC.md` Abschnitt 6). Einmal
+vorher: im Lyrics Helper ein API-Token anlegen; in der App Einstellungen →
+Daten → „Server für geteilte Sets“ und „Zugangs-Token“ eintragen.
+
+- [ ] Set teilen → „Mit Link einladen“: Hinweis „Einladungslink kopiert“,
+      der Link lässt sich in einen Messenger einfügen. Im Blatt des Sets
+      steht danach „Abgeglichen vor … s · Nichts wartet.“
+- [ ] Zweites Gerät ohne Konto, Web: Link antippen. Die Web-App öffnet,
+      tritt bei, das Set ist aktiv; in der Adresszeile steht der Link nicht
+      mehr.
+- [ ] Zweites Gerät, App: Einstellungen → Daten → „Mit Link beitreten“,
+      Link einfügen. Gibt es einen Namen schon, kommt die Frage „Dieselbe?“.
+- [ ] Auf einem Gerät eintragen: Der Eintrag erscheint auf dem anderen
+      innerhalb von rund zehn Sekunden, ohne etwas anzutippen. Löschen und
+      „Rückgängig“ ebenso.
+- [ ] Flugmodus an, drei Einträge, Flugmodus aus: Das Blatt zeigt erst
+      „Kein Netz · 3 Änderungen warten“, danach kommen die Einträge auf dem
+      anderen Gerät an. Nichts fehlt, nichts ist doppelt.
+- [ ] App in den Hintergrund, auf dem anderen Gerät eintragen, App wieder
+      nach vorn: Der Eintrag ist sofort da.
+- [ ] Beim Eintragen im Tippfeld ruckelt oder wartet nichts, auch ohne
+      Netz.
+- [ ] Ein per Datei geteiltes Set nachträglich „Mit Link einladen“: Das
+      andere Gerät tritt mit dem Link bei und behält seine Einträge.
+- [ ] iOS-PWA und Android-PWA: Der Link öffnet die installierte App oder
+      den Browser; in beiden Fällen kommt das Beitreten.
 
 ## 5. iOS-Eigenheiten
 

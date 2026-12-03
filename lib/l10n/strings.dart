@@ -112,6 +112,9 @@ abstract final class Strings {
 
   // ------------------------------------------------------------ seed data
   static const seedSetName = 'Allgemein';
+
+  /// Name of a joined shared set until its own name has arrived.
+  static const sharedSetFallbackName = 'Geteiltes Set';
   static const seedStopwatchName = 'Stoppuhr';
   static const seedTimerName = 'Timer';
   static const seedCounterName = 'Zähler';
@@ -441,7 +444,8 @@ abstract final class Strings {
 
   // about
   static const aboutLocalOnly =
-      'Alle Daten bleiben auf diesem Gerät. Keine Konten, keine Cloud.';
+      'Alle Daten bleiben auf diesem Gerät. Nur ein Set, das du teilst, '
+      'geht verschlüsselt an den Server aus der Einladung.';
   static const version = 'Version';
 
   // ---------------------------------------------------- adaptive / pickers

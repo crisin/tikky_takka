@@ -10,6 +10,7 @@ import '../clock.dart';
 import '../domain/domain.dart';
 import '../engine/engine.dart';
 import '../repo/repo.dart';
+import '../sync/sync_file.dart';
 import 'export_service.dart';
 
 /// Hands a generated file to the OS and picks files to import. Split from
@@ -22,6 +23,9 @@ abstract class ExportDelivery {
   /// Lets the user pick a JSON file and returns its text; `null` when
   /// cancelled.
   Future<String?> pickJsonFile();
+
+  /// The same for the file of a shared set (`.tikky`).
+  Future<String?> pickSetFile();
 }
 
 /// The real [ExportService]: reads through the repositories, formats with
@@ -163,6 +167,9 @@ class ExportServiceImpl implements ExportService {
 
   @override
   Future<String?> pickJsonFile() => _delivery.pickJsonFile();
+
+  @override
+  Future<String?> pickSetFile() => _delivery.pickSetFile();
 }
 
 /// Delivery through the OS: the native share sheet on Android / iOS
@@ -205,14 +212,30 @@ class PlatformExportDelivery implements ExportDelivery {
   }
 
   @override
-  Future<String?> pickJsonFile() async {
+  Future<String?> pickJsonFile() {
     // Android document providers often report .json files with a generic
     // MIME type, which an extension filter would grey out.
-    final filterByExtension =
-        kIsWeb || defaultTargetPlatform != TargetPlatform.android;
+    return _pickText(
+      const ['json'],
+      filterByExtension:
+          kIsWeb || defaultTargetPlatform != TargetPlatform.android,
+    );
+  }
+
+  @override
+  Future<String?> pickSetFile() {
+    // An extension of our own has no type the phones know: a filter would
+    // grey the file out (Android) or be refused (iOS).
+    return _pickText(const [SyncFile.extension], filterByExtension: !_isMobile);
+  }
+
+  Future<String?> _pickText(
+    List<String> extensions, {
+    required bool filterByExtension,
+  }) async {
     final picked = await FilePicker.pickFile(
       type: filterByExtension ? FileType.custom : FileType.any,
-      allowedExtensions: filterByExtension ? const ['json'] : null,
+      allowedExtensions: filterByExtension ? extensions : null,
     );
     if (picked == null) return null;
     final bytes = await picked.readAsBytes();

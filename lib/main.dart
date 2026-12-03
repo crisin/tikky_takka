@@ -17,6 +17,8 @@ import 'core/services/diagnostics_log.dart';
 import 'core/services/lock_service.dart';
 import 'core/services/lock_service_impl.dart';
 import 'core/services/screen_security.dart';
+import 'features/sharing/invite_url.dart';
+import 'features/sharing/sync_settings.dart';
 import 'theme/bundled_fonts.dart';
 
 Future<void> main() async {
@@ -27,6 +29,9 @@ Future<void> main() async {
   // Draw behind the system bars (Android); a no-op elsewhere.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
 
+  // Before Flutter looks at the address for its own routing.
+  final invite = takeInviteFromUrl();
+
   final db = AppDatabase.defaults();
   final settings = await SettingsStore.load(db);
 
@@ -35,6 +40,7 @@ Future<void> main() async {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         settingsStoreProvider.overrideWithValue(settings),
+        pendingInviteProvider.overrideWithValue(invite),
         ...productionOverrides(),
       ],
       child: const TikkyApp(),

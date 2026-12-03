@@ -357,6 +357,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
       substanceId: e.substanceId,
       amount: e.amount,
       note: e.note,
+      likeEntryId: e.id,
     );
     await edit.haptics.tick();
     if (navigator.mounted) navigator.pop();

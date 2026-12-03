@@ -48,6 +48,9 @@ class _PickedFile implements ExportDelivery {
 
   @override
   Future<String?> pickJsonFile() async => json;
+
+  @override
+  Future<String?> pickSetFile() async => null;
 }
 
 /// The complete app: lifecycle, clock jumps, history loading and the two

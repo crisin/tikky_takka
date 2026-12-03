@@ -46,6 +46,15 @@ abstract final class SettingsKeys {
   /// `"true"` once the first-launch seed data has been written.
   static const seedDone = 'seed.done';
 
+  /// The id of this installation in shared sets (a UUID, made once).
+  static const deviceId = 'sync.deviceId';
+
+  /// Where this device creates the lists of shared sets (an address), and
+  /// the personal API token of the account there. Only needed to invite by
+  /// link; joining takes both from the invitation.
+  static const syncServerUrl = 'sync.serverUrl';
+  static const syncApiToken = 'sync.apiToken';
+
   /// Prefix for export sheet preferences (owned by the export feature).
   static const exportPrefix = 'export.';
 
@@ -57,12 +66,21 @@ abstract final class SettingsKeys {
   /// Whether [key] is an internal bookkeeping row, see [internalPrefix].
   static bool isInternal(String key) => key.startsWith(internalPrefix);
 
+  /// Settings that open something elsewhere and therefore never leave the
+  /// device in a backup file.
+  static bool isSecret(String key) => key == syncApiToken;
+
   /// Settings that describe THIS device / installation and therefore never
   /// travel through a backup import: the seed flag and the app lock (an
   /// imported file must neither switch the lock off nor lock the user out
   /// on a device that cannot authenticate).
   static bool isDeviceLocal(String key) =>
-      key == seedDone || key == appLock || isInternal(key);
+      key == seedDone ||
+      key == appLock ||
+      key == deviceId ||
+      key == syncServerUrl ||
+      key == syncApiToken ||
+      isInternal(key);
 }
 
 /// Key-value settings backed by the database, with a synchronous in-memory

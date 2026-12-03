@@ -19,6 +19,8 @@ part 'app_database.g.dart';
     Entries,
     Persons,
     Substances,
+    SharedSets,
+    SyncItems,
     Settings,
   ],
 )
@@ -39,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   /// Opens a fresh in-memory database. Use in tests.
   AppDatabase.inMemory() : super(openInMemoryConnection());
 
-  static const int currentSchemaVersion = 2;
+  static const int currentSchemaVersion = 3;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -64,6 +66,12 @@ class AppDatabase extends _$AppDatabase {
       case 1:
         // Protocol entries get a table of their own.
         await m.createTable(entries);
+      case 2:
+        // Sharing a set with other devices.
+        await m.createTable(sharedSets);
+        await m.createTable(syncItems);
+        await m.createIndex(idxSyncItemsRef);
+        await m.createIndex(idxSyncItemsDirty);
       default:
         break;
     }

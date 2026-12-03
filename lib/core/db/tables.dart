@@ -214,6 +214,71 @@ class Substances extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Sets this device shares with other devices (see `docs/design/SYNC.md`).
+///
+/// Device-local: never part of a backup, the secret is the key to the set.
+@DataClassName('SharedSetRow')
+class SharedSets extends Table {
+  @override
+  String get tableName => 'shared_sets';
+
+  TextColumn get setId => text()();
+
+  /// The invite secret (base64url of 32 random bytes).
+  TextColumn get secret => text()();
+
+  /// NULL = shared by file only.
+  TextColumn get serverUrl => text().nullable()();
+
+  /// The last server sequence number this device has pulled.
+  IntColumn get pulledSeq => integer().withDefault(const Constant(0))();
+
+  /// When this device started to share the set (UTC milliseconds).
+  IntColumn get sharedSince => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer().withDefault(const Constant(0))();
+  TextColumn get extraJson => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {setId};
+}
+
+/// What this device knows about every record of every shared set: when its
+/// state was written, whether it is deleted, and whether that state still
+/// has to be sent.
+///
+/// A row here is what makes a person, a thing or an entry part of a shared
+/// set. The content stays in its own table; only the places on the board
+/// (`kind` = scene) keep theirs in [dataJson], because a place that was
+/// taken off the board has no other home.
+@DataClassName('SyncItemRow')
+@TableIndex(name: 'idx_sync_items_ref', columns: {#kind, #id})
+@TableIndex(name: 'idx_sync_items_dirty', columns: {#setId, #dirty})
+class SyncItems extends Table {
+  @override
+  String get tableName => 'sync_items';
+
+  TextColumn get setId => text()();
+
+  /// One of `SyncKind`.
+  TextColumn get kind => text()();
+  TextColumn get id => text()();
+
+  /// When the current state was written (UTC milliseconds). This, not the
+  /// `updated_at` of the content row, decides which state wins.
+  IntColumn get updatedAt => integer()();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
+  /// Not sent yet.
+  BoolColumn get dirty => boolean().withDefault(const Constant(true))();
+
+  /// The device that wrote the current state; NULL = this one.
+  TextColumn get device => text().nullable()();
+  TextColumn get dataJson => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {setId, kind, id};
+}
+
 /// Key-value settings (theme selection, custom themes, UI prefs, ...).
 @DataClassName('SettingRow')
 class Settings extends Table {

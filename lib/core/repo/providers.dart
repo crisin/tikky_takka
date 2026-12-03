@@ -14,6 +14,7 @@ import 'people_repository.dart';
 import 'session_store.dart';
 import 'set_repository.dart';
 import 'settings_store.dart';
+import 'sync_repository.dart';
 import 'track_commands.dart';
 import 'track_repository.dart';
 
@@ -81,6 +82,15 @@ final peopleRepositoryProvider = Provider<PeopleRepository>(
 
 final entryRepositoryProvider = Provider<EntryRepository>(
   (ref) => EntryRepository(
+    ref.watch(appDatabaseProvider),
+    ref.watch(clockProvider),
+    ref.watch(idGeneratorProvider),
+  ),
+);
+
+/// Sharing sets with other devices.
+final syncRepositoryProvider = Provider<SyncRepository>(
+  (ref) => SyncRepository(
     ref.watch(appDatabaseProvider),
     ref.watch(clockProvider),
     ref.watch(idGeneratorProvider),

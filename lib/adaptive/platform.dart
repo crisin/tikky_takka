@@ -96,6 +96,8 @@ abstract final class AdaptiveIcons {
       _pick(c, Icons.close_rounded, CupertinoIcons.xmark);
   static IconData share(BuildContext c) =>
       _pick(c, Icons.share_outlined, CupertinoIcons.share);
+  static IconData link(BuildContext c) =>
+      _pick(c, Icons.link_rounded, CupertinoIcons.link);
   static IconData filter(BuildContext c) => _pick(
     c,
     Icons.filter_list_rounded,

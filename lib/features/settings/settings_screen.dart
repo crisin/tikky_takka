@@ -298,6 +298,15 @@ class _DataSection extends ConsumerWidget {
           subtitle: SettingsStrings.dataImportHint,
           onTap: () => (hooks.openImport ?? runDefaultImport)(context, ref),
         ),
+        if (hooks.openSetImport != null)
+          AdaptiveTile(
+            key: const ValueKey('settings.setImport'),
+            leading: Icon(AdaptiveIcons.import(context)),
+            title: SettingsStrings.dataSetImport,
+            subtitle: SettingsStrings.dataSetImportHint,
+            onTap: () => hooks.openSetImport!(context, ref),
+          ),
+        ...?hooks.dataTiles?.call(context),
         UiPrefField(
           key: const ValueKey('pref.${UiPrefsKeys.csvSeparator}'),
           fieldKey: UiPrefsKeys.csvSeparator,

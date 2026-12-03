@@ -100,6 +100,9 @@ abstract class ExportService {
   /// Lets the user pick a JSON file with the native file dialog and returns
   /// its content; `null` when cancelled.
   Future<String?> pickJsonFile();
+
+  /// The same for the file of a shared set (`.tikky`).
+  Future<String?> pickSetFile();
 }
 
 /// Default when no implementation is registered (plain tests): every call
@@ -130,6 +133,10 @@ class UnimplementedExportService implements ExportService {
   @override
   Future<String?> pickJsonFile() =>
       throw UnimplementedError('ExportService.pickJsonFile');
+
+  @override
+  Future<String?> pickSetFile() =>
+      throw UnimplementedError('ExportService.pickSetFile');
 }
 
 /// The export service in use. Defaults to [UnimplementedExportService];

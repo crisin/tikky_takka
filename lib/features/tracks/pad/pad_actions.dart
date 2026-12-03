@@ -212,6 +212,8 @@ class PadActions {
     final entry = await entries.add(
       personId: personId,
       substanceId: substanceId,
+      // Made on the board of this set: shared when the set is.
+      setId: _ref.read(activeSetProvider)?.id,
     );
     await _haptics.tick();
     return PadResult(

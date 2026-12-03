@@ -73,7 +73,8 @@ class BackupRepository {
         : const <Substance>[];
     final settings = {
       for (final r in await _db.select(_db.settings).get())
-        if (!SettingsKeys.isInternal(r.key)) r.key: r.value,
+        if (!SettingsKeys.isInternal(r.key) && !SettingsKeys.isSecret(r.key))
+          r.key: r.value,
     };
     return BackupData(
       exportedAt: _clock.nowMs(),

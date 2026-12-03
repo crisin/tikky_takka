@@ -151,6 +151,9 @@ abstract final class SettingsStrings {
   static const dataExport = 'Daten exportieren';
   static const dataExportHint = 'CSV oder vollständige Sicherung.';
   static const dataImport = 'Sicherung importieren';
+  static const dataSetImport = 'Geteiltes Set einlesen';
+  static const dataSetImportHint =
+      'Datei von einem anderen Gerät: beitreten oder abgleichen';
   static const dataImportHint =
       'Führt eine JSON-Sicherung mit den vorhandenen Daten zusammen.';
   static const dataExportProtocolNote =
