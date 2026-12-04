@@ -114,6 +114,8 @@ die Daten nach rund 7 Tagen ohne Besuch, als App vom Home-Bildschirm nicht.
 Kurzfassung: GitHub Actions baut die nativen Apps (`.github/workflows/apps.yml`),
 ein Mac ist nicht nötig. iOS geht über TestFlight, Android als APK. Was
 auf dem Gerät zu prüfen ist: [docs/GERAETETEST.md](docs/GERAETETEST.md).
+Geteilte Sets über den Server einrichten (Adresse, Token, Schnelltest):
+[docs/SYNC-SETUP.md](docs/SYNC-SETUP.md).
 In der App hilft **Einstellungen → Diagnose** (Berechtigungen, Test-Alarm,
 Fehler dieser Sitzung zum Kopieren) und **Einstellungen → Entwickler**
 (Service Worker und Dateien im Offline-Cache, Update suchen, Cache neu

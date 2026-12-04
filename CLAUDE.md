@@ -22,6 +22,7 @@ nichts teilt; ein geteiltes Set geht verschlüsselt an den eigenen Server.
    Server mit Einladung per Link (S-A bis S-G).
 5. `docs/ideen/BACKLOG.md` – alle Ideen mit Status.
 6. `docs/GERAETETEST.md` – was nur auf einem echten Gerät prüfbar ist.
+7. `docs/SYNC-SETUP.md` – Server, Token und Schnelltest für geteilte Sets.
 
 ## Regeln
 

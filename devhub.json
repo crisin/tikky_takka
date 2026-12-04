@@ -1,0 +1,41 @@
+{
+  "name": "Tikky Takka",
+  "description": "Mehrere Timer als Spuren, dazu das Protokoll. Flutter für iOS, Android, Web und Windows.",
+  "tags": ["flutter", "app"],
+  "commands": [
+    { "id": "release", "label": "Neue Version: prüfen und pushen", "run": "flutter analyze && flutter test && git push origin master", "description": "Analyze und Tests; nur wenn beides sauber ist, Push auf master. GitHub baut dann Pages, CI und Apps." },
+    { "id": "check", "label": "Prüfen", "run": "flutter analyze && flutter test", "description": "Analyze und alle Tests" },
+
+    { "id": "web", "label": "Web: bauen und ansehen", "run": "flutter build web --release --no-web-resources-cdn && dart run tools/web_pwa.dart && python tools/serve_web.py", "longRunning": true, "description": "Release-Build, Service Worker füllen, dann http://localhost:5180" },
+    { "id": "web-build", "label": "Web: bauen", "run": "flutter build web --release --no-web-resources-cdn && dart run tools/web_pwa.dart", "description": "Release-Build nach build/web, Service Worker gefüllt" },
+    { "id": "web-serve", "label": "Web: ansehen", "run": "python tools/serve_web.py", "longRunning": true, "description": "Vorhandenen Build auf http://localhost:5180 ausliefern" },
+    { "id": "web-pages", "label": "Web: wie auf Pages", "run": "flutter build web --release --no-web-resources-cdn --base-href /tikky_takka/ && dart run tools/web_pwa.dart && python tools/serve_web.py --base /tikky_takka/", "longRunning": true, "description": "Bauen und ausliefern unter /tikky_takka/ wie auf GitHub Pages" },
+
+    { "id": "windows-build", "label": "Windows: bauen", "run": "flutter build windows --release", "description": "Release-Build nach build/windows/x64/runner/Release" },
+    { "id": "apk-release", "label": "Android: APK bauen", "run": "flutter build apk --release", "description": "Release-APK nach build/app/outputs/flutter-apk" },
+    { "id": "apk-debug", "label": "Android: Debug-APK bauen", "run": "flutter build apk --debug", "description": "Debug-APK nach build/app/outputs/flutter-apk" },
+    { "id": "apk-install", "label": "Android: APK installieren", "run": "adb install -r build/app/outputs/flutter-apk/app-release.apk", "description": "Release-APK auf das angeschlossene Gerät oder den Emulator" },
+    { "id": "apk-build-install", "label": "Android: bauen und installieren", "run": "flutter build apk --release && adb install -r build/app/outputs/flutter-apk/app-release.apk", "description": "Release-APK bauen und aufs Gerät spielen" },
+
+    { "id": "apps-testflight", "label": "GitHub: Apps mit TestFlight", "run": "gh workflow run apps.yml -f testflight=true", "description": "Startet den Apps-Workflow: iOS signiert zu TestFlight, Android-APK als Artefakt" },
+    { "id": "apps-build", "label": "GitHub: Apps ohne Upload", "run": "gh workflow run apps.yml -f testflight=false", "description": "Startet den Apps-Workflow ohne TestFlight-Upload" },
+    { "id": "gh-runs", "label": "GitHub: letzte Läufe", "run": "gh run list --limit 8", "description": "Stand von CI, Pages und Apps" },
+
+    { "id": "run-windows", "label": "Start: Windows", "run": "flutter run -d windows", "longRunning": true, "description": "Debug-App unter Windows" },
+    { "id": "run-chrome", "label": "Start: Chrome", "run": "flutter run -d chrome", "longRunning": true, "description": "Debug-App im Browser" },
+    { "id": "emulator", "label": "Android-Emulator starten", "run": "emulator -avd tikky_pixel", "longRunning": true, "description": "AVD tikky_pixel" },
+    { "id": "run-emulator", "label": "Start: Emulator", "run": "flutter run -d emulator", "longRunning": true, "description": "Debug-App auf dem laufenden Emulator" },
+
+    { "id": "analyze", "label": "Analyze", "run": "flutter analyze" },
+    { "id": "test", "label": "Tests", "run": "flutter test" },
+    { "id": "pub-get", "label": "Pakete holen", "run": "flutter pub get" },
+    { "id": "build-runner", "label": "Drift-Code erzeugen", "run": "dart run build_runner build --delete-conflicting-outputs", "description": "Nach Änderungen an lib/core/db/tables.dart" },
+    { "id": "drift-worker", "label": "Drift-Worker erneuern", "run": "dart compile js -O4 -o web/drift_worker.js tools/drift_worker.dart", "description": "Nach einem Update von drift oder sqlite3" },
+    { "id": "icons", "label": "App-Icons erzeugen", "run": "flutter test tools/app_icon/render_app_icons_test.dart", "description": "Alle Icons aus der Zeichnung neu rendern" },
+    { "id": "designs", "label": "Entwürfe öffnen", "run": "start \"\" docs\\design\\entwuerfe\\index.html", "description": "Design-Entwürfe im Browser" },
+
+    { "id": "devices", "label": "Geräte", "run": "flutter devices" },
+    { "id": "doctor", "label": "Flutter Doctor", "run": "flutter doctor" },
+    { "id": "clean", "label": "Aufräumen", "run": "flutter clean && flutter pub get", "description": "Build-Ordner löschen, Pakete neu holen" }
+  ]
+}

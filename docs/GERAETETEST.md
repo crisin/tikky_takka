@@ -70,7 +70,8 @@ Je Fall: Timer starten, dann wie angegeben verlassen.
 
 Geteiltes Set über den Server (`docs/design/SYNC.md` Abschnitt 6). Einmal
 vorher: im Lyrics Helper ein API-Token anlegen; in der App Einstellungen →
-Daten → „Server für geteilte Sets“ und „Zugangs-Token“ eintragen.
+Daten → „Server für geteilte Sets“ und „Zugangs-Token“ eintragen. Schritt
+für Schritt mit Adresse: `docs/SYNC-SETUP.md`.
 
 - [ ] Set teilen → „Mit Link einladen“: Hinweis „Einladungslink kopiert“,
       der Link lässt sich in einen Messenger einfügen. Im Blatt des Sets
