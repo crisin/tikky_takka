@@ -1,6 +1,3 @@
-<!-- Entwurf vom 14.11.2026, geschrieben aus README.md, docs/ideen/ und docs/design/.
-     Vor dem Einchecken gegenlesen und an die eigene Arbeitsweise anpassen. -->
-
 # Tikky Takka – Hinweise für Claude Code
 
 Mehrere Timer gleichzeitig als konfigurierbare Spuren: Stoppuhr, Timer,
@@ -17,6 +14,8 @@ nichts teilt; ein geteiltes Set geht verschlüsselt an den eigenen Server.
 4. `docs/design/FLOWS.md` und `docs/design/DESIGNS.md` – Regeln je Bildschirm,
    Design-Modell, Tokens. Fürs Protokoll gilt `docs/design/PROTOKOLL.md`; es
    ersetzt dort die Abschnitte 1.2 (Protokoll), 2.1–2.7 und die Karten in 3.1.
+   Seine Arbeitspakete B1–B8 stehen in `docs/design/PROTOKOLL-UMSETZUNG.md`
+   und sind gebaut.
    Für den Abgleich zwischen Geräten gilt `docs/design/SYNC.md` mit den
    offenen Punkten S1–S8; gebaut sind der Abgleich per Datei und über den
    Server mit Einladung per Link (S-A bis S-G).
@@ -59,11 +58,12 @@ dart run tools/web_pwa.dart                                 # danach: Service Wo
 ```
 
 `flutter analyze` und `flutter test` müssen sauber sein, bevor ein Commit
-vorgeschlagen wird.
+vorgeschlagen wird. Dieselben und weitere Befehle (Android, GitHub-Workflows,
+Icons) stehen in `devhub.json` für den project-hub.
 
 ## Ansehen, was gebaut wurde
 
 Web-Build bei 375 × 812 mit dem passenden Entwurf vergleichen:
 `python tools/serve_web.py`, dann `http://localhost:5180`. Gebaut und auf
-GitHub Pages gestellt wird bei jedem Push auf `master` (`pages.yml`). Die Entwürfe selbst: `docs/design/entwuerfe/index.html`
-im Browser öffnen.
+GitHub Pages gestellt wird bei jedem Push auf `master` (`pages.yml`). Die
+Entwürfe selbst: `docs/design/entwuerfe/index.html` im Browser öffnen.

@@ -28,8 +28,11 @@ oder als Datei von Gerät zu Gerät (`docs/design/SYNC.md`).
 
 ## Voraussetzungen (Windows)
 
-1. **Flutter** über [scoop](https://scoop.sh): `scoop install flutter`
-   (Projekt läuft mit Flutter 3.47).
+1. **Flutter** (Kanal stable; Projekt läuft mit Flutter 3.47, die Workflows
+   bauen mit 3.47.9). Das Schwesterprojekt `pc-bootstrap` holt es als
+   Git-Clone nach `~\dev-tools\flutter` (`.\bootstrap.ps1 -Stage flutter`).
+   Von Hand: `git clone --branch stable --depth 1
+   https://github.com/flutter/flutter.git`, dann dessen `bin` in den PATH.
 2. **Visual Studio Build Tools 2022** mit dem Workload
    „Desktopentwicklung mit C++“ **und** der Einzelkomponente
    **„C++ ATL für neueste v143-Buildtools (x86 und x64)“**. Ohne ATL bricht
@@ -215,7 +218,12 @@ gh secret set ANDROID_KEY_ALIAS --body upload
 gh secret set ANDROID_KEY_PASSWORD
 ```
 
-**Android-SDK einrichten** (Windows, ohne Android Studio):
+**Android-SDK einrichten** (Windows). `pc-bootstrap` sieht dafür Temurin 21
+(Stage `mise`) und [Android Studio](https://developer.android.com/studio)
+(Stage `optional`) vor: beim ersten Start SDK und Plattform-Tools einrichten
+lassen, dann `flutter doctor --android-licenses`. Ohne Android Studio geht
+es über [Scoop](https://scoop.sh), das `pc-bootstrap` bewusst nicht
+installiert:
 
 ```bash
 scoop bucket add java
@@ -230,9 +238,6 @@ sdkmanager "platform-tools" "emulator" "platforms;android-37.0" "build-tools;37.
 ```
 
 Build-Tools 36, NDK und CMake lädt Gradle beim ersten Build selbst nach.
-Mit [Android Studio](https://developer.android.com/studio) geht es auch:
-beim ersten Start SDK und Plattform-Tools einrichten lassen, dann die
-Lizenzen annehmen.
 
 Zwei Stolpersteine unter Windows:
 
@@ -289,7 +294,10 @@ lib/
     engine/         reine Funktionen: Ereignisse + Konfiguration + Jetzt → Anzeige
     db/             Drift-Datenbank (SQLite)
     repo/           Repositories, Befehle (Start, Pause, Runde …), Provider
-    services/       Alarme, Export, App-Sperre, Haptik, Bildschirm anlassen
+    services/       Alarme, Export, App-Sperre, Haptik, Bildschirm anlassen,
+                    Diagnose-Log, Entwickler-Werkzeuge
+    sync/           geteilte Sets: Satz-Format, Zusammenführen, Datei,
+                    Verschlüsselung, Server-Abgleich, Einladung per Link
   features/
     tracks/         Spuren-Bildschirm, Spur-Editor, Sets, Tastenkürzel
     history/        Verlauf, Filter, Sitzungsdetails, Export-Dialog
@@ -300,7 +308,16 @@ lib/
   theme/            Design-Tokens, Vorlagen, Anzeige-Einstellungen
   l10n/             deutsche Texte und Formatierung
 test/               Unit- und Widget-Tests (gleiche Struktur wie lib/)
+tools/              web_pwa.dart und serve_web.py (Web-Build), drift_worker.dart,
+                    app_icon/ (Icons rendern), idee.sh und transkribiere.py
+                    (Sprachaufnahme nach docs/ideen/aufnahmen/ transkribieren)
+docs/               GERAETETEST.md, SYNC-SETUP.md, design/ (Design „Pult“,
+                    Protokoll, Sync, Entwürfe), ideen/ (Backlog, Aufnahmen)
+web/                Web-Hülle: Service Worker, SQLite-WASM, Drift-Worker
+assets/fonts/       gebündelte Schrift Martian Mono mit Lizenz
 android/ ios/ macos/ windows/   Plattform-Projekte
+.github/workflows/  ci.yml, pages.yml, apps.yml
+devhub.json         dieselben Befehle als Knöpfe für den project-hub
 ```
 
 Oberfläche auf Deutsch, Code und Kommentare auf Englisch.
